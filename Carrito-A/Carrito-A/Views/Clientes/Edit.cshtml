@@ -1,0 +1,81 @@
+@model Carrito_A.Models.ViewModels.EditarClienteViewModel
+
+@{
+    ViewData["Title"] = "Editar cliente";
+}
+
+<h1>Editar cliente</h1>
+
+<h4>Cliente</h4>
+<hr />
+
+@* Datos que no se pueden modificar desde acá *@
+<div class="alert alert-secondary">
+    <p class="mb-2">
+        El usuario, el correo electrónico y el DNI no se pueden modificar:
+        cambiarlos alteraría las credenciales con las que el cliente inicia sesión.
+    </p>
+    <dl class="row mb-0">
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.UserName)</dt>
+        <dd class="col-sm-9">@Model.UserName</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Email)</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DNI)</dt>
+        <dd class="col-sm-9">@Model.DNI</dd>
+    </dl>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Apellido" class="control-label"></label>
+                <input asp-for="Apellido" class="form-control" />
+                <span asp-validation-for="Apellido" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="IdentificacionUnica" class="control-label"></label>
+                <input asp-for="IdentificacionUnica" class="form-control" />
+                <span asp-validation-for="IdentificacionUnica" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Telefono" class="control-label"></label>
+                <input asp-for="Telefono" class="form-control" />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Direccion" class="control-label"></label>
+                <input asp-for="Direccion" class="form-control" />
+                <span asp-validation-for="Direccion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Guardar" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Volver al listado</a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

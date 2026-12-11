@@ -1,0 +1,188 @@
+@* Recibe los datos de un nuevo registro de stock. *@
+@model Carrito_A.Models.StockItem
+
+@* Permite utilizar SelectList para los productos disponibles. *@
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    // Define el título de la página.
+    ViewData["Title"] = "Crear Stock";
+
+    // Recupera la sucursal desde la que comenzó
+    // el empleado la operación.
+    int? sucursalId =
+        ViewData["SucursalSeleccionada"] as int?;
+
+    // Recupera el nombre para mostrarlo en pantalla.
+    string nombreSucursal =
+        ViewData["NombreSucursal"] as string
+        ?? "Sucursal no seleccionada";
+
+    // Recupera la lista de productos disponibles.
+    var productos =
+        ViewData["ProductoId"] as SelectList;
+
+    // Comprueba si quedan productos para agregar.
+    bool tieneProductos =
+        productos != null && productos.Any();
+}
+
+<h1>Crear Stock</h1>
+<h4>Agregar producto a una sucursal</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        @* La sucursal es obligatoria.
+           Si falta, mostramos un mensaje informativo. *@
+        @if (!sucursalId.HasValue)
+        {
+            <div class="alert alert-warning">
+                Primero seleccioná una sucursal
+                desde el listado de sucursales.
+            </div>
+
+            <a asp-controller="Sucursales"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Ir a Sucursales
+            </a>
+        }
+        else
+        {
+            @* Mostramos la sucursal de origen.
+               No hay un desplegable para cambiarla. *@
+            <div class="alert alert-info">
+                <strong>Sucursal seleccionada:</strong>
+                @nombreSucursal
+            </div>
+
+            @* Si ya tiene todos los productos activos,
+               no se permite crear un duplicado. *@
+            @if (!tieneProductos)
+            {
+                <div class="alert alert-info">
+                    Esta sucursal ya tiene registrados
+                    todos los productos activos disponibles.
+                    No hay nuevos productos para agregar.
+                </div>
+
+                <a asp-controller="StockItems"
+                   asp-action="Index"
+                   asp-route-sucursalId="@sucursalId"
+                   class="btn btn-secondary">
+                    Ver stock existente
+                </a>
+            }
+            else
+            {
+                @* Formulario para registrar el nuevo stock.
+                   Envía los datos por POST al Controller. *@
+                <form asp-controller="StockItems"
+                      asp-action="Create"
+                      method="post">
+
+                    @* Protección contra solicitudes CSRF. *@
+                    @Html.AntiForgeryToken()
+
+                    @* Muestra los errores generales
+                       que devuelve el Controller. *@
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger">
+                    </div>
+
+                    @* Enviamos el Id de la sucursal de origen.
+                       El empleado no puede cambiarlo
+                       desde un desplegable. *@
+                    <input type="hidden"
+                           name="SucursalId"
+                           value="@sucursalId.Value" />
+
+                    @* Campo para seleccionar el producto. *@
+                    <div class="form-group mb-3">
+
+                        <label asp-for="ProductoId"
+                               class="control-label">
+                            Producto
+                        </label>
+
+                        @* Solo aparecen productos activos
+                           que todavía no estén registrados
+                           en esta sucursal. *@
+                        <select asp-for="ProductoId"
+                                asp-items="productos"
+                                class="form-control"
+                                required>
+
+                            <option value="">
+                                Seleccione un producto
+                            </option>
+
+                        </select>
+
+                        @* Muestra errores relacionados
+                           con el producto seleccionado. *@
+                        <span asp-validation-for="ProductoId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    @* Campo para ingresar la cantidad. *@
+                    <div class="form-group mb-3">
+
+                        <label asp-for="Cantidad"
+                               class="control-label">
+                            Cantidad
+                        </label>
+
+                        @* Se permiten números enteros
+                           mayores o iguales a cero.
+                           el minimo lo controla el [Range(0, ...)] de StockItem.Cantidad:
+                           asp-for lo pasa al formulario y el mensaje sale en español desde el modelo
+                           (no se pone min="0" porque la validacion del navegador mostraria su mensaje en ingles) *@
+                        <input asp-for="Cantidad"
+                               type="number"
+                               step="1"
+                               required
+                               class="form-control" />
+
+                        @* Muestra errores de validación
+                           relacionados con la cantidad. *@
+                        <span asp-validation-for="Cantidad"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    @* Guarda el nuevo StockItem. *@
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Crear stock
+                    </button>
+
+                </form>
+            }
+
+            @* Permite regresar a los detalles
+               de la sucursal seleccionada. *@
+            <div class="mt-3">
+                <a asp-controller="Sucursales"
+                   asp-action="Details"
+                   asp-route-id="@sucursalId">
+                    Volver a la sucursal
+                </a>
+            </div>
+        }
+
+    </div>
+</div>
+
+@* Carga los scripts de validación del formulario. *@
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync(
+            "_ValidationScriptsPartial");
+    }
+}

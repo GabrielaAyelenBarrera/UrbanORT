@@ -1,0 +1,391 @@
+﻿@* Layout principal de UrbanOrt.
+   Contiene el logo, los menús por rol,
+   el contenido y el pie de página. *@
+
+@*para poder usar SumAsync*@
+@using Microsoft.EntityFrameworkCore
+
+
+@* se inyectan el contexto y el UserManager para calcular la cantidad del carrito en el menu,
+   es la misma inyeccion de dependencias que usan los controllers, pero en la vista *@
+
+@* El layout necesita saber cuantos productos tiene el cliente en su carrito,
+   y para eso tiene que consultar la base y saber quien esta logueado
+   En vez de crear esas herramientas aca, se las pide al programa con @inject,
+   que ya las tiene preparadas desde Program.cs *@
+
+@* inyectar: que el programa te entregue algo ya listo para usar, en vez de crearlo vos
+   El layout pide la conexion a la base (Contexto) y el que sabe quien esta logueado (UserManager) *@
+@inject Carrito_A.Data.MiDbContext Contexto
+@inject Microsoft.AspNetCore.Identity.UserManager<Carrito_A.Models.Persona> UserManager
+
+@{
+    // cantidad de unidades en el carrito activo del cliente logueado
+    // se calcula aca porque el layout se usa en todas las paginas
+    // el numero del carrito aparece en el menu sin importar en que pagina este el cliente
+    var cantidadCarrito = 0;
+
+    if (User.IsInRole("Cliente"))
+    {
+        // GetUserId devuelve el Id del usuario logueado como texto, se pasa a int
+        var idTexto = UserManager.GetUserId(User);
+
+        // si el Id del usuario logueado es un numero, se suman las unidades de su carrito activo
+        if (int.TryParse(idTexto, out var clienteId))
+        {
+            // aca se suman las cantidades de los items del carrito activo
+            cantidadCarrito = await Contexto.CarritoItems
+                .Where(ci =>
+                    ci.Carrito.ClienteId == clienteId &&
+                    ci.Carrito.Activo)
+                .SumAsync(ci => ci.Cantidad);
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    @* Nombre de la tienda en la pestaña. *@
+    <title>@ViewData["Title"] - UrbanOrt</title>
+
+    @* Favicon de UrbanORT.
+       Bolsa de compras con una remera en el interior.
+       Aparece en la pestaña del navegador. *@
+    @* las imagenes de la tienda (logos, favicon, banners) estan en images/institucional *@
+    <link rel="icon"
+          type="image/x-icon"
+          href="~/images/institucional/favicon-urbanort.ico"
+          asp-append-version="true" />
+
+    <script type="importmap"></script>
+
+    @* Estilos originales del proyecto. *@
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    @* iconos de Bootstrap
+       permite usar iconos escribiendo una clase, por ejemplo <i class="bi bi-cart3"></i>
+       se descarga de internet (CDN), no hay que instalar nada en el proyecto *@
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/Carrito_A.styles.css"
+          asp-append-version="true" />
+
+    @* Estilos exclusivos del menú. No modifican las tablas ni los formularios. *@
+    <style>
+        .navbar-urbanort {
+            background: linear-gradient(115deg, #142a47 0%, #203d60 65%, #2d5278 100%);
+            padding: .75rem 0;
+        }
+        .navbar-urbanort .navbar-brand { margin-right: 1.5rem; }
+        .navbar-urbanort .logo-urbanort { width: auto; height: 43px; max-width: 175px; object-fit: contain; }
+        .navbar-urbanort .logo-claro { display: block; }
+        .navbar-urbanort .logo-oscuro { display: none; }
+        .navbar-urbanort .nav-link,
+        .navbar-urbanort .dropdown-toggle { color: rgba(255,255,255,.86); border-radius: .6rem; padding: .55rem .75rem; font-weight: 500; white-space: nowrap; }
+        .navbar-urbanort .nav-link:hover,
+        .navbar-urbanort .nav-link:focus,
+        .navbar-urbanort .nav-link.active,
+        .navbar-urbanort .dropdown-toggle:hover,
+        .navbar-urbanort .dropdown-toggle:focus { background: rgba(255,255,255,.14); color: #fff; }
+        .navbar-urbanort .dropdown-menu { border: 0; border-radius: .8rem; padding: .5rem; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+        .navbar-urbanort .dropdown-item { padding: .65rem .8rem; border-radius: .45rem; }
+        .navbar-urbanort .dropdown-item:hover, .navbar-urbanort .dropdown-item:focus { background: #eef3f9; color: #142a47; }
+        .navbar-urbanort .navbar-toggler { border-color: rgba(255,255,255,.45); }
+        .navbar-urbanort .navbar-toggler:focus { box-shadow: 0 0 0 .18rem rgba(158,216,255,.45); }
+        .navbar-urbanort .nav-user { color: rgba(255,255,255,.7); font-size: .86rem; max-width: 205px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .navbar-urbanort .btn-acceso { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .9rem; color: #142a47; background: #fff; border-radius: 2rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+        .navbar-urbanort .btn-acceso:hover { background: #dceeff; color: #142a47; }
+        .navbar-urbanort .carrito-contador { font-size: .68rem; vertical-align: middle; }
+        @@media (max-width: 991.98px) {
+            .navbar-urbanort .navbar-collapse { padding-top: .9rem; }
+            .navbar-urbanort .navbar-nav { gap: .15rem; }
+            .navbar-urbanort .nav-user { max-width: 100%; }
+            .navbar-urbanort .dropdown-menu { box-shadow: none; }
+        }
+
+        /* Footer compartido de UrbanORT: sin posición fija. */
+        body.urban-app-body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body.urban-app-body footer.urban-footer {
+            position: static !important;
+            bottom: auto !important;
+            width: 100%;
+            flex-shrink: 0;
+            margin-top: 1.75rem;
+            padding: 0;
+            line-height: 1.6 !important;
+            background: linear-gradient(115deg, #122844, #24476b);
+            border-top: 3px solid #5fb6e5 !important;
+            color: #fff !important;
+        }
+        .urban-footer__logo { height: auto; width: 190px; max-width: 100%; }
+        .urban-footer__muted { color: #d1dfed; }
+        .urban-footer__title { color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+        .urban-footer a { text-decoration: none; }
+        .urban-footer__item { display: block; color: #d1dfed !important; margin-bottom: .65rem; }
+        .urban-footer__item:hover, .urban-footer__item:focus { color: #9ed8ff !important; text-decoration: underline; }
+        .urban-footer__career { padding: 1rem; border: 1px solid rgba(255,255,255,.22); border-radius: 1rem; background: rgba(255,255,255,.055); }
+        .urban-footer__career-icon { display: block; font-size: 1.65rem; color: #9ed8ff; margin-bottom: .55rem; }
+        .urban-footer__cta { display: inline-flex; align-items: center; padding: .6rem .9rem; border-radius: .55rem; font-weight: 700; color: #142a47 !important; background: #fff; }
+        .urban-footer__cta:hover, .urban-footer__cta:focus { background: #d4ecff; color: #142a47 !important; }
+        .urban-footer__bottom { border-top: 1px solid rgba(255,255,255,.22); color: #d1dfed; font-size: .82rem; }
+
+    </style>
+</head>
+
+<body class="urban-app-body">
+
+    @* Ruta actual para resaltar la opción activa. *@
+    @{
+        var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+        var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
+        bool esInicio = controladorActual == "Home" && accionActual == "Index";
+    }
+
+    <header>
+
+        @* ============================================
+           BARRA DE NAVEGACIÓN URBANORT
+           ============================================ *@
+        <nav class="navbar navbar-expand-xl navbar-dark navbar-urbanort shadow-sm mb-3" aria-label="Navegación principal">
+            <div class="container-fluid px-3 px-xl-4">
+
+                @* Logo con las dos variantes existentes de UrbanORT. *@
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index" aria-label="UrbanORT - Inicio">
+                    <img src="~/images/institucional/logo-urbanort-claro.png" alt="UrbanORT" class="logo-urbanort logo-claro" asp-append-version="true" />
+                    <img src="~/images/institucional/logo-urbanort-oscuro.png" alt="" class="logo-urbanort logo-oscuro" asp-append-version="true" />
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#menuUrbanOrt" aria-controls="menuUrbanOrt"
+                        aria-expanded="false" aria-label="Abrir o cerrar el menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menuUrbanOrt">
+                    <ul class="navbar-nav me-auto align-items-xl-center gap-xl-1 mb-3 mb-xl-0">
+                        <li class="nav-item">
+                            <a class="nav-link @(esInicio ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1" aria-hidden="true"></i> Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(controladorActual == "Productos" && accionActual == "Index" ? "active" : "")" asp-area="" asp-controller="Productos" asp-action="Index">
+                                <i class="bi bi-bag me-1" aria-hidden="true"></i> Productos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(controladorActual == "Sucursales" ? "active" : "")" asp-area="" asp-controller="Sucursales" asp-action="Index">
+                                <i class="bi bi-geo-alt me-1" aria-hidden="true"></i> Sucursales
+                            </a>
+                        </li>
+
+                        @* Agrupación para que el menú de empleados no ocupe toda la pantalla. *@
+                        @if (User.IsInRole("Empleado"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @(controladorActual == "StockItems" || controladorActual == "Categorias" || controladorActual == "Marcas" || controladorActual == "Empleados" || controladorActual == "Clientes" || controladorActual == "Compras" || (controladorActual == "Productos" && accionActual == "Gestion") ? "active" : "")"
+                                   href="#" id="menuGestion" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-grid me-1" aria-hidden="true"></i> Administración
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="menuGestion">
+                                    <li><a class="dropdown-item" asp-controller="Productos" asp-action="Gestion"><i class="bi bi-box-seam me-2"></i>Gestión de productos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="StockItems" asp-action="Index"><i class="bi bi-boxes me-2"></i>Stock Items</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags me-2"></i>Categorías</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Marcas" asp-action="Index"><i class="bi bi-bookmark me-2"></i>Marcas</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Empleados" asp-action="Index"><i class="bi bi-person-badge me-2"></i>Empleados</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Clientes" asp-action="Index"><i class="bi bi-people me-2"></i>Clientes</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Compras" asp-action="Index"><i class="bi bi-receipt me-2"></i>Compras</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Cliente"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Carritos" ? "active" : "")" asp-controller="Carritos" asp-action="Index">
+                                    <i class="bi bi-cart3 me-1" aria-hidden="true"></i> Mi carrito
+                                    @if (cantidadCarrito > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-danger carrito-contador">@cantidadCarrito</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Compras" && accionActual == "MisCompras" ? "active" : "")" asp-controller="Compras" asp-action="MisCompras">
+                                    <i class="bi bi-receipt me-1" aria-hidden="true"></i> Mis compras
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Account" && accionActual == "MiPerfil" ? "active" : "")" asp-controller="Account" asp-action="MiPerfil">
+                                    <i class="bi bi-person-circle me-1" aria-hidden="true"></i> Mi perfil
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    @* Sesión separada del menú de navegación. *@
+                    <ul class="navbar-nav ms-xl-auto align-items-xl-center gap-xl-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-user d-block py-2" title="@User.Identity.Name">
+                                    <i class="bi bi-person-check me-1" aria-hidden="true"></i> @User.Identity.Name
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="CerrarSesion">
+                                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Cerrar sesión
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Registrar">Registrarse</a>
+                            </li>
+                            <li class="nav-item py-1 py-xl-0">
+                                <a class="btn-acceso" asp-controller="Account" asp-action="IniciarSesion">
+                                    <i class="bi bi-person me-1" aria-hidden="true"></i> Iniciar sesión
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+
+    @* ============================================
+       CONTENIDO PRINCIPAL DE CADA VISTA
+       ============================================ *@
+
+@* La portada utiliza mayor ancho.
+   Las demás páginas conservan su ancho actual. *@
+
+
+
+@{
+    bool esPaginaAncha =
+        controladorActual == "Home" ||
+        controladorActual == "Sucursales" ||
+        controladorActual == "StockItems" ||
+        controladorActual == "Productos";
+}
+
+<div class="@(esPaginaAncha
+    ? "container-fluid px-3 px-lg-4"
+    : "container")">
+
+    <main role="main" class="pb-3">
+        @RenderBody()
+    </main>
+
+</div>
+
+
+    @* Mostrar "Volver al inicio" en todas las páginas,
+       excepto en la página principal de UrbanORT. *@
+    @if (!(ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+        && ViewContext.RouteData.Values["action"]?.ToString() == "Index"))
+    {
+        <div class="container mt-4 mb-2">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="text-decoration-none">
+               @*left arrow: larr*@
+                &larr; Volver al inicio
+            </a>
+        </div>
+    }
+
+    @* ============================================
+       PIE DE PÁGINA URBANORT
+       ============================================ *@
+    <footer class="urban-footer" role="contentinfo">
+        <div class="container-fluid px-3 px-lg-4">
+            <div class="row g-4 py-4 py-lg-5">
+                <div class="col-12 col-md-4">
+                    <a asp-controller="Home" asp-action="Index" class="d-inline-block mb-3" aria-label="UrbanORT - Inicio">
+                        <img src="~/images/institucional/logo-urbanort-claro.png" asp-append-version="true"
+                             alt="UrbanORT" class="urban-footer__logo" />
+                    </a>
+                    <p class="urban-footer__muted mb-2">Tu estilo, tu lugar.</p>
+                    <p class="urban-footer__muted mb-0">Indumentaria urbana, variedad y comodidad para todos los días.</p>
+                </div>
+
+                <nav class="col-6 col-md-3" aria-label="Navegación del pie de página">
+                    <h2 class="urban-footer__title">Explorá UrbanORT</h2>
+                    <a class="urban-footer__item" asp-controller="Home" asp-action="Index">Inicio</a>
+                    <a class="urban-footer__item" asp-controller="Productos" asp-action="Index">Ver productos</a>
+                    <a class="urban-footer__item" asp-controller="Sucursales" asp-action="Index">Nuestras sucursales</a>
+                    <a class="urban-footer__item" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+                </nav>
+
+                <div class="col-6 col-md-2">
+                    <h2 class="urban-footer__title">Contacto</h2>
+                    <a class="urban-footer__item" asp-controller="Sucursales" asp-action="Index">
+                        <i class="bi bi-telephone me-2" aria-hidden="true"></i>Teléfonos
+                    </a>
+                    <a class="urban-footer__item" asp-controller="Sucursales" asp-action="Index">
+                        <i class="bi bi-envelope me-2" aria-hidden="true"></i>Correos
+                    </a>
+                    <a class="urban-footer__item" asp-controller="Sucursales" asp-action="Index">
+                        <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>Ubicaciones
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <div class="urban-footer__career">
+                        <i class="bi bi-briefcase urban-footer__career-icon" aria-hidden="true"></i>
+                        <h2 class="urban-footer__title mb-2">¿Querés trabajar con nosotros?</h2>
+                        <p class="urban-footer__muted small mb-3">Conocé nuestros canales de contacto para consultar por oportunidades.</p>
+                        <a class="urban-footer__cta" asp-controller="Sucursales" asp-action="Index">
+                            Ver medios de contacto <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="urban-footer__bottom d-flex flex-column flex-md-row justify-content-between gap-2 py-3">
+                <span>&copy; @DateTime.Now.Year UrbanORT · Todos los derechos reservados.</span>
+                <span>Comprá online · Retirá en sucursales</span>
+            </div>
+        </div>
+    </footer>
+
+
+    @* ============================================
+       SCRIPTS ORIGINALES DEL PROYECTO
+       ============================================ *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

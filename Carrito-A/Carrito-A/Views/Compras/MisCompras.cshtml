@@ -1,0 +1,51 @@
+﻿@model IEnumerable<Carrito_A.Models.Compra>
+
+@{
+    ViewData["Title"] = "Mis compras";
+}
+
+@* la Sucursal de cada compra llega cargada
+   porque la accion MisCompras de ComprasController la trae con Include
+   por eso no se usa ?. : si faltara el Include, tiene que dar error y no mostrarse vacio *@
+
+<h1 class="mb-3">Mis compras</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <p class="mb-2">Todavía no realizaste ninguna compra.</p>
+        <a asp-controller="Productos" asp-action="Index" class="btn btn-primary">Ver productos</a>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Fecha</th>
+                        <th>Sucursal</th>
+                        <th class="text-end">Monto</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.Sucursal.Nombre</td>
+                            <td class="text-end">@item.Total.ToString("C")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,98 @@
+@model Carrito_A.Models.ViewModels.ProductoViewModel
+
+@{
+    // Título de la pestaña del navegador.
+    ViewData["Title"] = "Editar producto";
+}
+
+<h1>Editar producto</h1>
+
+<h4>Producto</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+
+        @* Formulario de edición de producto (solo empleados).
+           Envía los datos al POST de Edit en ProductosController.
+           El estado Activo no se edita acá: se usa Habilitar/Deshabilitar en el listado.
+           enctype="multipart/form-data" es necesario para que el formulario pueda enviar archivos:
+           sin eso solo viaja el texto de los campos y la imagen llega vacia (null) *@
+        <form asp-action="Edit" enctype="multipart/form-data">
+
+            @* Errores generales del modelo (no asociados a un campo). *@
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            @* Id oculto: indica qué producto se está editando. *@
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Descripcion" class="control-label"></label>
+                <textarea asp-for="Descripcion" class="form-control"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PrecioVigente" class="control-label"></label>
+                <input asp-for="PrecioVigente" class="form-control" />
+                <span asp-validation-for="PrecioVigente" class="text-danger"></span>
+            </div>
+
+            @* Selector de categorías: las opciones las arma el controller en ViewBag.CategoriaId *@
+            <div class="form-group">
+                <label asp-for="CategoriaId" class="control-label"></label>
+                <select asp-for="CategoriaId" class="form-control" asp-items="ViewBag.CategoriaId"></select>
+                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+            </div>
+
+            @* Imagen del producto: primero se muestra la foto actual
+               y abajo el campo para elegir una nueva (input type="file", igual que en Create)
+               si no se elige ninguna, el producto se queda con la foto actual *@
+            <div class="form-group">
+                <label asp-for="ImagenArchivo" class="control-label"></label>
+
+                <div class="mb-2">
+                    <img src="@(string.IsNullOrEmpty(Model.ImagenActual) ? "/images/productos/sin-imagen.png" : Model.ImagenActual)"
+                         alt="@Model.Nombre"
+                         class="img-thumbnail"
+                         style="max-height: 150px;" />
+                </div>
+
+                <input asp-for="ImagenArchivo" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                <small class="form-text text-muted">
+                    Elegí una imagen solo si querés cambiarla. JPG, PNG o WEBP, hasta 2 MB.
+                </small>
+                <span asp-validation-for="ImagenArchivo" class="text-danger"></span>
+            </div>
+
+            @* Selector de marcas: las opciones las arma el controller en ViewBag.MarcaId *@
+            <div class="form-group">
+                <label asp-for="MarcaId" class="control-label"></label>
+                <select asp-for="MarcaId" class="form-control" asp-items="ViewBag.MarcaId"></select>
+                <span asp-validation-for="MarcaId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Guardar" class="btn btn-primary" />
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div>
+    @* vuelve al listado de gestion del empleado *@
+    <a asp-action="Gestion">Volver al listado</a>
+</div>
+
+@* Scripts de validación del lado del cliente (jQuery Validation). *@
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

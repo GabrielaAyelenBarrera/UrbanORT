@@ -1,0 +1,38 @@
+﻿@model Carrito_A.Models.Sucursal
+
+@{
+    ViewData["Title"] = "Activar sucursal";
+}
+
+<h1>Activar sucursal</h1>
+
+<h4>¿Querés activar esta sucursal?</h4>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Nombre</dt>
+    <dd class="col-sm-10">@Model.Nombre</dd>
+
+    <dt class="col-sm-2">Dirección</dt>
+    <dd class="col-sm-10">@Model.Direccion</dd>
+
+    <dt class="col-sm-2">Teléfono</dt>
+    <dd class="col-sm-10">@Model.Telefono</dd>
+
+    <dt class="col-sm-2">Email</dt>
+    <dd class="col-sm-10">@Model.Email</dd>
+</dl>
+
+<form asp-action="Activar" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <input type="submit"
+           value="Confirmar activación"
+           class="btn btn-success" />
+
+    <a asp-action="Index"
+       class="btn btn-secondary">Cancelar</a>
+</form>

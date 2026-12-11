@@ -1,0 +1,81 @@
+﻿@model Carrito_A.Models.Compra
+
+@{
+    ViewData["Title"] = "Detalle de compra";
+}
+
+@* Cliente, Sucursal, Carrito, CarritoItems y Producto llegan cargados
+   porque la accion Details de ComprasController los trae con Include y ThenInclude
+   por eso no se usa ?. : si faltara un Include, tiene que dar error y no mostrarse vacio
+   por el mismo motivo se usa CarritoItems.Any() directo, sin preguntar antes si es null:
+   la lista siempre viene cargada, y el else solo se muestra si viene sin items *@
+
+<h1 class="mb-3">Detalle de compra #@Model.Id</h1>
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">Datos de la compra</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Código de compra</dt>
+            <dd class="col-sm-9">#@Model.Id</dd>
+
+            <dt class="col-sm-3">Cliente</dt>
+            <dd class="col-sm-9">@Model.Cliente.Nombre @Model.Cliente.Apellido</dd>
+
+            <dt class="col-sm-3">Sucursal</dt>
+            <dd class="col-sm-9">@Model.Sucursal.Nombre - @Model.Sucursal.Direccion</dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Total</dt>
+            <dd class="col-sm-9 mb-0 fw-bold">@Model.Total.ToString("C")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">Ítems comprados</div>
+
+    @if (Model.Carrito.CarritoItems.Any())
+    {
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Valor unitario</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Carrito.CarritoItems)
+                    {
+                        <tr>
+                            <td>@item.Producto.Nombre</td>
+                            <td class="text-end">@item.Cantidad</td>
+                            <td class="text-end">@item.ValorUnitario.ToString("C")</td>
+                            <td class="text-end">@item.Subtotal.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="card-body">
+            <p class="mb-0">Esta compra no tiene ítems asociados.</p>
+        </div>
+    }
+</div>
+
+@if (User.IsInRole("Empleado"))
+{
+    <a asp-action="Index" class="btn btn-outline-primary">Volver al listado</a>
+}
+else
+{
+    <a asp-action="MisCompras" class="btn btn-outline-primary">Volver a mis compras</a>
+}

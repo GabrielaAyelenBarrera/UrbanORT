@@ -1,0 +1,47 @@
+@model Carrito_A.Models.Cliente
+
+@{
+    ViewData["Title"] = "Detalles del cliente";
+}
+
+<h1>Detalles del cliente</h1>
+
+<div>
+    <h4>Cliente</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IdentificacionUnica)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.IdentificacionUnica)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UserName)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.UserName)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Nombre)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Nombre)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Apellido)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Apellido)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DNI)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.DNI)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Telefono)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Telefono)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Direccion)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Direccion)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FechaAlta)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.FechaAlta)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+    </dl>
+</div>
+
+@* acciones como botones: editar es la principal (boton lleno) y volver la secundaria (boton con borde)
+   Model nunca llega en null: si el cliente no existe, el controller devuelve NotFound antes de mostrar la vista *@
+<div class="d-flex gap-2">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+    <a asp-action="Index" class="btn btn-outline-primary">Volver al listado</a>
+</div>

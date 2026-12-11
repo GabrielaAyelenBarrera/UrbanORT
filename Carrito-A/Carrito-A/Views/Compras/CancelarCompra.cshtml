@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "Cancelar compra";
+}
+
+<h1>Cancelar compra</h1>
+
+<div class="alert alert-danger">
+    <strong>Atención:</strong> si cancelás la compra, se van a eliminar todos los productos de tu carrito.
+    Esta acción no se puede deshacer.
+</div>
+
+<form asp-action="CancelarCompra" method="post">
+    <input type="submit" value="Sí, cancelar y vaciar mi carrito" class="btn btn-danger" />
+    <a asp-controller="Carritos" asp-action="Index" class="btn btn-secondary">No, volver al carrito</a>
+</form>

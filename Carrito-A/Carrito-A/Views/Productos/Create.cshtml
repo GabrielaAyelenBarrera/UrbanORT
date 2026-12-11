@@ -1,0 +1,87 @@
+@model Carrito_A.Models.ViewModels.ProductoViewModel
+
+@{
+    // Título de la pestaña del navegador.
+    ViewData["Title"] = "Nuevo producto";
+}
+
+<h1>Nuevo producto</h1>
+
+<h4>Producto</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+
+        @* Formulario de alta de producto (solo empleados).
+           Envía los datos al POST de Create en ProductosController.
+           enctype="multipart/form-data" es necesario para que el formulario pueda enviar archivos:
+           sin eso solo viaja el texto de los campos y la imagen llega vacia (null) *@
+        <form asp-action="Create" enctype="multipart/form-data">
+
+            @* Errores generales del modelo (no asociados a un campo). *@
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Descripcion" class="control-label"></label>
+                <textarea asp-for="Descripcion" class="form-control"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PrecioVigente" class="control-label"></label>
+                <input asp-for="PrecioVigente" class="form-control" />
+                <span asp-validation-for="PrecioVigente" class="text-danger"></span>
+            </div>
+
+            @* Selector de categorías: las opciones las arma el controller en ViewBag.CategoriaId *@
+            <div class="form-group">
+                <label asp-for="CategoriaId" class="control-label"></label>
+                <select asp-for="CategoriaId" class="form-control" asp-items="ViewBag.CategoriaId"></select>
+                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+            </div>
+
+            @* Imagen del producto: como ImagenArchivo es IFormFile, asp-for arma un input type="file"
+               (boton para elegir un archivo de la compu)
+               accept hace que al elegir se muestren solo esos tipos de archivo,
+               pero igual se vuelve a revisar en el controller
+               no es obligatoria: si no se elige ninguna, queda la imagen por defecto *@
+            <div class="form-group">
+                <label asp-for="ImagenArchivo" class="control-label"></label>
+                <input asp-for="ImagenArchivo" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                <small class="form-text text-muted">JPG, PNG o WEBP, hasta 2 MB.</small>
+                <span asp-validation-for="ImagenArchivo" class="text-danger"></span>
+            </div>
+
+            @* Selector de marcas: las opciones las arma el controller en ViewBag.MarcaId *@
+            <div class="form-group">
+                <label asp-for="MarcaId" class="control-label"></label>
+                <select asp-for="MarcaId" class="form-control" asp-items="ViewBag.MarcaId"></select>
+                <span asp-validation-for="MarcaId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Crear" class="btn btn-primary" />
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div>
+    @* vuelve al listado de gestion del empleado *@
+    <a asp-action="Gestion">Volver al listado</a>
+</div>
+
+@* Scripts de validación del lado del cliente (jQuery Validation). *@
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

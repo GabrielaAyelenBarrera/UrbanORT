@@ -1,0 +1,87 @@
+@model Carrito_A.Models.CarritoItem
+
+@{
+    ViewData["Title"] = "Agregar producto";
+}
+
+<h1>Agregar producto al carrito</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+
+        <form asp-action="Create"
+              method="post"
+              id="formAgregarProducto">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            @* El producto se elige desde las vistas Index y Details de Productos *@
+            <input type="hidden"
+                   asp-for="ProductoId" />
+
+            <div class="form-group mb-3">
+                <label class="control-label">
+                    Producto
+                </label>
+
+                <p>
+                    @ViewBag.ProductoNombre
+                </p>
+
+                <span asp-validation-for="ProductoId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Cantidad"
+                       class="control-label">
+                    Cantidad
+                </label>
+
+                <input asp-for="Cantidad"
+                       type="number"
+                       min="1"
+                       class="form-control" />
+
+                <span asp-validation-for="Cantidad"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit"
+                       value="Agregar al carrito"
+                       class="btn btn-primary" />
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-controller="Productos"
+       asp-action="Index">
+        Volver a productos
+    </a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    @* Si el usuario viene de iniciar sesion despues de elegir un producto,
+   se busca el formulario "formAgregarProducto" y se envian automaticamente los datos que contiene,
+   como ProductoId y Cantidad, al POST Create de CarritoItemsController *@
+
+    @if ((bool?)ViewData["AgregarAutomatico"] == true)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                document.getElementById("formAgregarProducto").submit();
+            });
+        </script>
+    }
+}

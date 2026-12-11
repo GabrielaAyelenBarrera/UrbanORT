@@ -1,0 +1,234 @@
+@model Carrito_A.Models.ViewModels.ProductoDetalleViewModel
+
+@{
+    ViewData["Title"] = Model.Producto.Nombre;
+
+    // se guardan en variables para no repetir lo mismo en toda la vista
+    // producto: el producto que viene dentro del ViewModel, asi se escribe producto.Nombre en vez de Model.Producto.Nombre
+    var producto = Model.Producto;
+    // estaLogueado: true si el usuario esta logueado, false si es visitante
+    var estaLogueado = User.Identity != null && User.Identity.IsAuthenticated;
+    // esEmpleado: true si el usuario logueado es un empleado, false si es cliente o visitante
+    var esEmpleado = User.IsInRole("Empleado");
+}
+
+@* =====================================
+   FICHA DEL PRODUCTO
+   imagen grande a la izquierda y la informacion a la derecha:
+   marca, nombre, precio destacado, descripcion completa, cantidad y agregar al carrito
+   en celular la imagen queda arriba y la informacion abajo (col-md-6)
+   ===================================== *@
+<div class="row g-4 mt-1">
+
+    <div class="col-md-6">
+        @* Muestra la imagen del producto. Si no tiene una imagen cargada, utiliza la imagen predeterminada.
+           Si la imagen no puede mostrarse, se utiliza el nombre del producto como texto alternativo.
+           si esta pausado la imagen se ve mas clara, igual que en el catalogo
+           object-fit: contain muestra la foto entera dentro del recuadro de 450px de alto, sin recortarla
+           (cover la agrandaria hasta llenar todo el ancho y cortaria arriba y abajo)
+           el fondo gris claro completa los costados, igual que en las tarjetas del catalogo *@
+        <img src="@(string.IsNullOrEmpty(producto.Imagen) ? "/images/productos/sin-imagen.png" : producto.Imagen)"
+             alt="@producto.Nombre"
+             class="img-fluid rounded shadow-sm w-100"
+             style="height: 450px; object-fit: contain; background-color: #f2f5f8; @(producto.Activo ? "" : "opacity: 0.5;")" />
+    </div>
+
+    @* informacion del producto *@
+    <div class="col-md-6">
+
+        @* marca y categoria, chicas y en gris, separadas por un punto medio (&middot;) *@
+        <p class="text-muted mb-1">
+            @producto.Marca.Nombre · @producto.Categoria.Nombre
+        </p>
+
+        <h1 class="mb-2">@producto.Nombre</h1>
+
+        @* Los productos deshabilitados se muestran como Pausados *@
+        @* al cliente no se le muestra "Activo", es un dato de gestion, solo se avisa cuando esta pausado *@
+        @if (!producto.Activo)
+        {
+            <span class="badge bg-secondary mb-2">Pausado</span>
+        }
+
+        @* precio destacado *@
+        <p class="fs-2 fw-bold mb-3">
+            @producto.PrecioVigente.ToString("C")
+        </p>
+
+        @* descripcion completa (en el catalogo se ve resumida en dos lineas como maximo) *@
+        <p class="mb-4">
+            @producto.Descripcion
+        </p>
+
+        @* =====================================
+           ACCIONES
+           ===================================== *@
+
+        @* Solo los empleados pueden editar productos, el empleado no compra *@
+        @if (esEmpleado)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@producto.Id"
+               class="btn btn-primary">
+                Editar
+            </a>
+        }
+        @* producto pausado: no se puede agregar al carrito *@
+        else if (!producto.Activo)
+        {
+            <div class="alert alert-secondary">
+                Este producto no está disponible por el momento.
+            </div>
+        }
+        @* Clientes y visitantes pueden agregar productos activos al carrito *@
+        @* es la accion principal del cliente, por eso es un boton lleno y no un link de texto *@
+        else if (estaLogueado)
+        {
+            @* Si el cliente ya inicio sesion, elige la cantidad y agrega el producto desde la ficha,
+               sin pasar por otra pantalla
+               el formulario va directo al POST Create de CarritoItemsController,
+               que suma la cantidad si el producto ya estaba en el carrito
+               al ser method="post" con asp-action, se agrega solo el token antiforgery *@
+            <form asp-controller="CarritoItems"
+                  asp-action="Create"
+                  method="post"
+                  class="d-flex align-items-end gap-3">
+
+                @* el producto viaja oculto, el cliente solo elige la cantidad *@
+                <input type="hidden" name="ProductoId" value="@producto.Id" />
+
+                <div>
+                    <label for="Cantidad" class="form-label">Cantidad</label>
+                    <input type="number"
+                           id="Cantidad"
+                           name="Cantidad"
+                           value="1"
+                           min="1"
+                           class="form-control"
+                           style="width: 100px;" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-cart-plus"></i>
+                    Agregar al carrito
+                </button>
+            </form>
+        }
+        else
+        {
+            @* Si es visitante, se fuerza el inicio de sesión y se conserva el producto elegido.
+               Después de iniciar sesión se agrega automaticamente al carrito,
+               sin volver a preguntar el producto ni repetir la acción de agregar
+               se agrega 1 unidad, despues la cantidad se cambia en el carrito con + y - *@
+            var returnUrl = Url.Action(
+                "Create",
+                "CarritoItems",
+                new
+                {
+                    productoId = producto.Id,
+                    agregarAutomatico = true
+                });
+
+            <a asp-controller="Account"
+               asp-action="IniciarSesion"
+               asp-route-returnUrl="@returnUrl"
+               class="btn btn-primary btn-lg">
+                <i class="bi bi-cart-plus"></i>
+                Agregar al carrito
+            </a>
+
+            <p class="small text-muted mt-2">
+                Para agregar productos al carrito tenés que iniciar sesión.
+            </p>
+        }
+
+        @* =====================================
+           DISPONIBILIDAD POR SUCURSAL
+           la ven todos: visitantes, clientes y empleados
+           muestra cada sucursal activa con "Disponible" si tiene al menos 1 unidad
+           o "Sin stock" si no tiene
+           la cantidad exacta no se muestra, al cliente no le sirve y es un dato de gestion:
+           el empleado la ve en Stock Items
+           para saber si hay stock se usa Contains: se pregunta si el Id de la sucursal
+           esta en la lista SucursalesConStock que arma el controller
+           ===================================== *@
+
+        <h5 class="mt-4">Disponibilidad por sucursal</h5>
+
+        @if (!Model.Sucursales.Any())
+        {
+            <p class="text-muted">No hay sucursales para mostrar.</p>
+        }
+        else
+        {
+            @* ul: unordered list (lista sin numerar) *@
+            <ul class="list-group">
+                @foreach (var sucursal in Model.Sucursales)
+                {
+                    @*d-flex significa display: flex: convierte al <li> en una fila flexible.
+                      Las cosas que tiene adentro (el nombre de la sucursal y la etiqueta) 
+                      se acomodan una al lado de la otra, y se puede decidir como se reparten el espacio*@
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @sucursal.Nombre
+
+                        @if (Model.SucursalesConStock.Contains(sucursal.Id))
+                        {
+                            <span class="badge bg-success">Disponible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Sin stock</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@* =====================================
+   PRODUCTOS RELACIONADOS
+   de la misma categoria o de la misma marca, hasta 4
+   row-cols-2 en celular y row-cols-md-4 en pantallas medianas o grandes: 4 tarjetas en una fila
+   cada tarjeta lleva a la ficha de ese producto
+   si no hay relacionados, la seccion no se muestra
+   ===================================== *@
+@if (Model.Relacionados.Any())
+{
+    <h3 class="mt-5 mb-3 border-bottom pb-2">Productos relacionados</h3>
+
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        @foreach (var item in Model.Relacionados)
+        {
+            <div class="col">
+                @* toda la tarjeta es un link a la ficha del producto *@
+                <a asp-action="Details"
+                   asp-route-id="@item.Id"
+                   class="card h-100 shadow-sm text-decoration-none text-reset">
+
+                   @* object-fit: contain muestra la imagen entera aunque la tarjeta sea baja, cover la recortaria *@
+                    <img src="@(string.IsNullOrEmpty(item.Imagen) ? "/images/productos/sin-imagen.png" : item.Imagen)"
+                         alt="@item.Nombre"
+                         class="card-img-top"
+                         style="height: 160px; object-fit: contain;" />
+
+                    <div class="card-body">
+                        <small class="text-muted">@item.Marca.Nombre</small>
+                        <h6 class="card-title mb-1">@item.Nombre</h6>
+                        <p class="fw-bold mb-0">@item.PrecioVigente.ToString("C")</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+
+@* Todos pueden volver al listado *@
+@* es un boton con borde porque es una accion secundaria,
+   el empleado vuelve a su listado de gestion y el cliente al catalogo *@
+<div class="mt-4">
+    <a asp-action="@(esEmpleado ? "Gestion" : "Index")"
+       class="btn btn-outline-primary">
+        Volver al listado
+    </a>
+</div>

@@ -1,0 +1,148 @@
+﻿@model IEnumerable<Carrito_A.Models.Producto>
+
+@{
+    ViewData["Title"] = "Gestión de productos";
+}
+
+<style>
+    .urban-gestion { max-width: 1560px; margin: 0 auto; }
+    .urban-gestion-hero { padding: 26px 30px; border-radius: 16px;
+       color: #fff; background: linear-gradient(110deg,#142a47,#365b84); }
+    .urban-gestion-filter { border: 1px solid #e1e9f2; background: #f3f7fb;
+       border-radius: 14px; padding: 18px 22px; }
+    .urban-gestion-table-wrap { border-radius: 15px; border: 1px solid #e3eaf2;
+       overflow-x: auto; box-shadow: 0 4px 16px rgba(20,42,71,.07); }
+    .urban-gestion-table { min-width: 1050px; margin: 0; }
+    .urban-gestion-table thead th { background: #eaf1f8; color: #142a47;
+       font-size: .88rem; font-weight: 750; padding: 15px 14px; white-space: nowrap; }
+    .urban-gestion-table tbody td { padding: 12px 14px; vertical-align: middle;
+       border-color: #e9eff5; }
+    .urban-gestion-table tbody tr:hover { background: #f7faff; }
+    .urban-gestion-thumb { width: 72px; height: 72px; border-radius: 10px;
+       background: #f1f5f8; object-fit: contain; padding: 5px; }
+    .urban-gestion-actions { display: flex; flex-wrap: wrap; gap: 6px;
+       justify-content: flex-end; min-width: 235px; }
+    .urban-gestion-actions .btn { padding: .4rem .6rem; border-radius: 7px;
+       white-space: nowrap; }
+    @@media (max-width: 767.98px) {
+       .urban-gestion-hero { padding: 22px 18px; }
+       .urban-gestion-filter { padding: 16px; }
+    }
+</style>
+
+@* =====================================
+   GESTION DE PRODUCTOS (solo empleados)
+   listado interno para dar de alta, editar, habilitar y deshabilitar productos
+   esta separado del catalogo que ve el cliente
+   ===================================== *@
+<div class="urban-gestion">
+    @* arriba: titulo y boton de nuevo producto, que es la accion principal de esta pantalla *@
+    <section class="urban-gestion-hero mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <div class="small text-uppercase opacity-75 mb-2"><i class="bi bi-grid me-1"></i> UrbanORT · Administración</div>
+            <h1 class="fw-bold mb-1">Gestión de productos</h1>
+            <p class="mb-0 opacity-75">Administrá el catálogo, las imágenes y la disponibilidad.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-light fw-semibold">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo producto
+        </a>
+    </section>
+
+    @* filtro por categoria: manda categoriaId por GET a Gestion *@
+    <div class="urban-gestion-filter mb-4">
+        <form asp-action="Gestion" method="get" class="d-flex flex-wrap align-items-end gap-3">
+            <div style="min-width: 220px; max-width: 330px; flex: 1;">
+                <label for="categoriaId" class="form-label fw-semibold">Filtrar por categoría</label>
+                <select name="categoriaId" id="categoriaId" class="form-select"
+                        asp-items="ViewBag.CategoriaId">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel me-1"></i> Filtrar
+            </button>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info rounded-3">No hay productos para mostrar en esta categoría.</div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Productos registrados</h2>
+            <span class="text-muted">@Model.Count() productos</span>
+        </div>
+        <div class="urban-gestion-table-wrap mb-4">
+            <table class="table urban-gestion-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Marca</th>
+                        <th class="text-end">Precio vigente</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            @* foto del producto, sale de Producto.Imagen (si no tiene, sin-imagen.png) *@
+                            <td>
+                                <img src="@(string.IsNullOrEmpty(item.Imagen) ? "/images/productos/sin-imagen.png" : item.Imagen)"
+                                     alt="@item.Nombre" class="urban-gestion-thumb" />
+                            </td>
+                            <td class="fw-semibold text-nowrap">@item.Nombre</td>
+                            <td>@item.Categoria.Nombre</td>
+                            <td>@item.Marca.Nombre</td>
+                            <td class="text-end fw-semibold text-nowrap">@item.PrecioVigente.ToString("C")</td>
+                            @* el estado es un dato de gestion, en el catalogo solo se ve la etiqueta Pausado *@
+                            <td>
+                                @if (item.Activo)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pausado</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="urban-gestion-actions">
+                                    <a asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-pencil me-1"></i> Editar
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-eye me-1"></i> Detalles
+                                    </a>
+                                    @if (item.Activo)
+                                    {
+                                        <form asp-action="Deshabilitar" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Deshabilitar
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Habilitar" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-outline-success btn-sm">
+                                                Habilitar
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

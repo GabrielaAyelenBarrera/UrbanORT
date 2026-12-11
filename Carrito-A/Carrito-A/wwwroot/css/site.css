@@ -1,0 +1,111 @@
+
+/* ============================================
+   CONFIGURACIÓN ORIGINAL
+   ============================================ */
+
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+
+/* ============================================
+   IDENTIDAD VISUAL URBANORT
+   ============================================ */
+
+/* Tamaño del logo en la barra superior. */
+.logo-urbanort {
+    display: block;
+    width: auto;
+    max-width: 200px;
+    height: 52px;
+    object-fit: contain;
+}
+
+/* La barra mantiene la identidad azul de UrbanOrt. */
+.navbar-urbanort {
+    background-color: #172b4d;
+}
+
+    /* Evita espacios excesivos junto al logo. */
+    .navbar-urbanort .navbar-brand {
+        margin-right: 1.25rem;
+    }
+
+/* ============================================
+   LOGO ADAPTADO AL FONDO
+   ============================================ */
+
+/* Por defecto se utiliza la versión oscura,
+   adecuada para fondos claros. */
+.logo-claro {
+    display: none;
+}
+
+.logo-oscuro {
+    display: block;
+}
+
+/* Conserva los colores originales del logo UrbanORT. */
+.navbar-dark .logo-claro {
+    display: block;
+    filter: none;
+}
+
+.navbar-dark .logo-oscuro {
+    display: none;
+}
+
+/* En una barra clara se conserva el logo azul. */
+.navbar-light .logo-claro {
+    display: none;
+}
+
+.navbar-light .logo-oscuro {
+    display: block;
+    filter: none;
+}
+
+/* ============================================
+   AJUSTES PARA PANTALLAS PEQUEÑAS
+   ============================================ */
+
+@media (max-width: 576px) {
+    .logo-urbanort {
+        height: 36px;
+        max-width: 155px;
+    }
+}

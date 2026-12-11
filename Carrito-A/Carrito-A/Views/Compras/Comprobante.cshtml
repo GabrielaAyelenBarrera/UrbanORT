@@ -1,0 +1,90 @@
+﻿@model Carrito_A.Models.Compra
+
+@{
+    ViewData["Title"] = "Comprobante de compra";
+}
+
+@* Cliente, Sucursal, Carrito, CarritoItems y Producto llegan cargados
+   porque la accion Comprobante de ComprasController los trae con Include y ThenInclude
+   por eso no se usa ?. : si faltara un Include, tiene que dar error y no mostrarse vacio *@
+
+<div class="alert alert-success">
+    <h2 class="mb-1">¡Gracias por tu compra, @Model.Cliente.Nombre!</h2>
+    <p class="mb-0">Tu compra se registró correctamente. Guardá tu código de compra.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Datos de la compra</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Código de compra</dt>
+                    <dd class="col-sm-7">#@Model.Id</dd>
+
+                    <dt class="col-sm-5">Fecha</dt>
+                    <dd class="col-sm-7 mb-0">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Retiro en sucursal</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Sucursal</dt>
+                    <dd class="col-sm-8">@Model.Sucursal.Nombre</dd>
+
+                    <dt class="col-sm-4">Dirección</dt>
+                    <dd class="col-sm-8">@Model.Sucursal.Direccion</dd>
+
+                    <dt class="col-sm-4">Teléfono</dt>
+                    <dd class="col-sm-8 mb-0">@Model.Sucursal.Telefono</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">Ítems comprados</div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Valor unitario</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Carrito.CarritoItems)
+                {
+                    <tr>
+                        <td>@item.Producto.Nombre</td>
+                        <td class="text-end">@item.Cantidad</td>
+                        <td class="text-end">@item.ValorUnitario.ToString("C")</td>
+                        <td class="text-end">@item.Subtotal.ToString("C")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Total</th>
+                    @* el Total se muestra con formato de moneda ("C" = currency) *@
+                    <th class="text-end fs-5">@Model.Total.ToString("C")</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@* ver mis compras es la accion principal (boton lleno)
+   seguir comprando es secundaria (boton con borde), igual que en el resto del sitio *@
+<div class="mt-3">
+    <a asp-action="MisCompras" class="btn btn-primary">Ver mis compras</a>
+    <a asp-controller="Productos" asp-action="Index" class="btn btn-outline-primary">Seguir comprando</a>
+</div>

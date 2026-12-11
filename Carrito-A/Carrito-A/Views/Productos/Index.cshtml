@@ -1,0 +1,342 @@
+
+@model Carrito_A.Models.ViewModels.CatalogoViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Productos";
+
+    // se guardan en variables para no repetir la misma pregunta en cada tarjeta
+
+    // estaLogueado: true si el usuario esta logueado, false si es visitante
+    var estaLogueado = User.Identity != null && User.Identity.IsAuthenticated;
+    // esEmpleado: true si el usuario logueado es un empleado, false si es cliente o visitante
+    var esEmpleado = User.IsInRole("Empleado");
+
+    // categoria elegida en los chips (null si se ven todas)
+    var categoriaElegida = Model.Categorias.FirstOrDefault(c => c.Id == Model.CategoriaId);
+
+    // total de productos para el chip "Todas", es la suma de las cantidades de cada categoria
+    var totalProductos = Model.CantidadPorCategoria.Values.Sum();
+
+    // hay algun filtro elegido? se usa para mostrar el link de limpiar filtros
+    var hayFiltros = Model.CategoriaId != null || Model.MarcaId != null || Model.Orden != "nombre";
+
+    // opciones del selector de orden, la que eligio el cliente queda seleccionada
+    var opcionesOrden = new List<SelectListItem>
+    {
+        new SelectListItem("Nombre (A-Z)", "nombre", Model.Orden == "nombre"),
+        new SelectListItem("Menor precio", "precio-asc", Model.Orden == "precio-asc"),
+        new SelectListItem("Mayor precio", "precio-desc", Model.Orden == "precio-desc")
+    };
+}
+
+@* Estilos visuales exclusivos del catálogo; no alteran rutas ni lógica. *@
+<style>
+    .urban-products-hero {
+        background: linear-gradient(110deg,#142a47,#365b84);
+        border-radius: 16px;
+        padding: clamp(22px,3vw,42px);
+        color: white;
+        margin-bottom: 22px;
+    }
+    .urban-products-shell { width: 100%; max-width: 1560px; margin: 0 auto; }
+    .urban-products-filters { background: #f2f6fa; border: 1px solid #e2eaf1;
+        border-radius: 14px; padding: 20px; margin-bottom: 26px; }
+    .urban-products-chips .btn { padding: .48rem .9rem; font-weight: 600; }
+    .urban-products-section-title { color: #142a47; font-weight: 750;
+        padding-bottom: 12px; border-bottom: 1px solid #dde5ed; margin: 30px 0 20px; }
+    .urban-products-card { border: 1px solid #e4eaf0; border-radius: 15px;
+        overflow: hidden; box-shadow: 0 4px 15px rgba(20,42,71,.07);
+        transition: transform .16s ease,box-shadow .16s ease; }
+    .urban-products-card:hover { transform: translateY(-3px); box-shadow: 0 9px 24px rgba(20,42,71,.12); }
+    .urban-products-photo { height: 245px; background: #f2f5f8; display: flex;
+        justify-content: center; align-items: center; overflow: hidden; }
+    .urban-products-photo img { height: 100%; width: 100%; object-fit: contain;
+        padding: 12px; }
+    .urban-products-card .card-body { padding: 18px; }
+    .urban-products-card .card-title { font-size: 1.05rem; font-weight: 700; min-height: 2.6rem; }
+    .urban-products-card .urban-desc { min-height: 2.3rem; display: -webkit-box;
+        -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .urban-products-price { color: #142a47; font-size: 1.45rem; font-weight: 800; }
+    .urban-products-action { border-radius: 9px; min-height: 42px; font-weight: 650; }
+    @@media (max-width: 767.98px) {
+        .urban-products-photo { height: 210px; }
+        .urban-products-card .card-body { padding: 14px; }
+        .urban-products-price { font-size: 1.2rem; }
+    }
+</style>
+
+@* =====================================
+   CATALOGO DE PRODUCTOS
+   lo ven visitantes, clientes y empleados
+   cada producto se muestra en una tarjeta (card) con imagen grande,
+   marca, nombre, precio destacado y el boton para agregar al carrito
+   ===================================== *@
+
+@* titulo: si se eligio una categoria se muestra su nombre y la cantidad, ej: Remeras (3) *@
+<div class="urban-products-shell">
+<section class="urban-products-hero d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <div class="small text-uppercase mb-2 opacity-75"><i class="bi bi-bag me-1"></i> UrbanORT · Colección</div>
+        <h1 class="fw-bold mb-2">
+            @(categoriaElegida != null ? categoriaElegida.Nombre : "Descubrí nuestros productos")
+            <span class="fs-5 fw-normal opacity-75">(@Model.Productos.Count)</span>
+        </h1>
+        <p class="mb-0 opacity-75">Indumentaria urbana para todos los días.</p>
+    </div>
+    @if (esEmpleado)
+    {
+        <a asp-action="Gestion" class="btn btn-light fw-semibold">
+            <i class="bi bi-gear me-1"></i> Gestión de productos
+        </a>
+    }
+</section>
+
+<div class="urban-products-filters">
+@* =====================================
+   CHIPS DE CATEGORIAS
+   cada chip es un link que filtra por esa categoria y muestra cuantos productos tiene
+   se mantienen la marca y el orden que ya habia elegido el cliente
+   el chip elegido se ve lleno (btn-primary) y los demas con borde
+   ===================================== *@
+<div class="urban-products-chips d-flex flex-wrap gap-2 mb-3">
+
+    <a asp-action="Index"
+       asp-route-marcaId="@Model.MarcaId"
+       asp-route-orden="@Model.Orden"
+       class="btn btn-sm rounded-pill @(Model.CategoriaId == null ? "btn-primary" : "btn-outline-primary")">
+        Todas (@totalProductos)
+    </a>
+
+    @foreach (var categoria in Model.Categorias)
+    {
+        // cantidad de productos de esta categoria (0 si no tiene)
+        var cantidad = Model.CantidadPorCategoria.ContainsKey(categoria.Id)
+            ? Model.CantidadPorCategoria[categoria.Id]
+            : 0;
+
+        // las categorias sin productos no se muestran, salvo que sea la elegida
+        if (cantidad > 0 || categoria.Id == Model.CategoriaId)
+        {
+            <a asp-action="Index"
+               asp-route-categoriaId="@categoria.Id"
+               asp-route-marcaId="@Model.MarcaId"
+               asp-route-orden="@Model.Orden"
+               class="btn btn-sm rounded-pill @(categoria.Id == Model.CategoriaId ? "btn-primary" : "btn-outline-primary")">
+                @categoria.Nombre (@cantidad)
+            </a>
+        }
+    }
+</div>
+
+@* =====================================
+   FILTRO POR MARCA Y ORDEN
+   formulario por GET: los filtros quedan en la URL, ej: /Productos?marcaId=2&orden=precio-asc
+   la categoria elegida viaja en un campo oculto para no perderla
+   onchange="this.form.submit()" envia el formulario apenas se cambia una opcion
+   ===================================== *@
+<form asp-action="Index" method="get" class="row g-3 align-items-end mb-0">
+
+    <input type="hidden" name="categoriaId" value="@Model.CategoriaId" />
+
+    <div class="col-sm-6 col-md-3">
+        <label for="marcaId" class="form-label">Marca</label>
+
+        <select name="marcaId"
+                id="marcaId"
+                class="form-select"
+                asp-items="Model.Marcas"
+                onchange="this.form.submit()">
+
+            <option value="">Todas las marcas</option>
+
+        </select>
+    </div>
+
+    <div class="col-sm-6 col-md-3">
+        <label for="orden" class="form-label">Ordenar por</label>
+
+        <select name="orden"
+                id="orden"
+                class="form-select"
+                asp-items="opcionesOrden"
+                onchange="this.form.submit()">
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">
+            Aplicar
+        </button>
+
+        @* vuelve al catalogo sin ningun filtro *@
+        @if (hayFiltros)
+        {
+            <a asp-action="Index" class="btn btn-link">
+                Limpiar filtros
+            </a>
+        }
+    </div>
+</form>
+
+</div>
+
+@if (!Model.Productos.Any())
+{
+    <div class="alert alert-secondary">
+        No hay productos para mostrar con los filtros elegidos.
+    </div>
+}
+else
+{
+    @* =====================================
+       PRODUCTOS AGRUPADOS POR CATEGORIA
+       GroupBy arma un grupo por cada categoria, y OrderBy los ordena alfabeticamente
+       cada producto permanece en su categoría, incluso si está pausado
+       los pausados mantienen su etiqueta y el botón deshabilitado
+       cuando se ven todas las categorías, cada grupo muestra su título
+       ===================================== *@
+    @* Agrupación sólo visual: cada artículo queda dentro de su categoría. *@
+    @foreach (var grupo in Model.Productos
+        .GroupBy(p => p.Categoria.Nombre)
+        .OrderBy(g => g.Key))
+    {
+        if (Model.CategoriaId == null)
+        {
+            <h3 class="urban-products-section-title h4">
+                @grupo.Key
+                <span class="text-muted fs-5">(@grupo.Count())</span>
+            </h3>
+        }
+
+        @* grilla de tarjetas
+           row-cols indica cuantas tarjetas por fila segun el ancho de la pantalla:
+           1 en celular, 2 en pantallas chicas, 3 en grandes y 4 en muy grandes
+           g-4 deja espacio entre las tarjetas y mb-4 deja espacio abajo para separar un grupo del siguiente *@
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-4 mb-4">
+            @*recorre los productos de ese grupo*@
+            @foreach (var item in grupo.OrderByDescending(p => p.Activo))
+            {
+                <div class="col">
+
+                    @* h-100 hace que todas las tarjetas de una fila tengan la misma altura *@
+                    <div class="card urban-products-card h-100">
+
+                        @* imagen grande del producto, con click va al detalle
+                           si esta pausado la imagen se ve mas clara y se muestra la etiqueta Pausado *@
+                        <a asp-action="Details"
+                           asp-route-id="@item.Id"
+                           class="urban-products-photo position-relative">
+
+                            @* la foto sale de Producto.Imagen, que esta guardada en la base
+                               si el producto no tiene foto, se muestra sin-imagen.png *@
+                            <img src="@(string.IsNullOrEmpty(item.Imagen) ? "/images/productos/sin-imagen.png" : item.Imagen)"
+                                 alt="@item.Nombre"
+                                 class="card-img-top"
+                                 style="@(item.Activo ? "" : "opacity: 0.5;")" />
+
+                            @if (!item.Activo)
+                            {
+                                <span class="badge bg-secondary position-absolute top-0 start-0 m-2">
+                                    Pausado
+                                </span>
+                            }
+                        </a>
+
+                        @* d-flex flex-column + mt-auto en el precio hacen que el precio
+                           y el boton queden siempre abajo de la tarjeta *@
+                        <div class="card-body d-flex flex-column">
+
+                            @* nombre de la marca, chica y en gris *@
+                            <small class="text-muted">@item.Marca.Nombre</small>
+
+                            @* nombre del producto, tambien lleva al detalle *@
+                            <h5 class="card-title mb-1">
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="text-decoration-none text-reset">
+                                    @item.Nombre
+                                </a>
+                            </h5>
+
+                            @* descripcion resumida en dos lineas como maximo,
+                               la descripcion completa se ve en el detalle *@
+                            <p class="card-text small text-muted urban-desc">
+                                @item.Descripcion
+                            </p>
+
+                            @* precio destacado *@
+                            <p class="urban-products-price mt-auto mb-3">
+                                @item.PrecioVigente.ToString("C")
+                            </p>
+
+                            @* producto pausado: no se puede agregar *@
+                            @if (!item.Activo)
+                            {
+                                <button type="button"
+                                        class="btn btn-secondary w-100 urban-products-action"
+                                        disabled>
+                                    No disponible
+                                </button>
+                            }
+                            @* agregar al carrito: solo clientes y visitantes, el empleado no compra *@
+                            else if (!esEmpleado)
+                            {
+                                if (estaLogueado)
+                                {
+                                    @* Si el cliente ya inicio sesion, agrega 1 unidad directo al carrito,
+                                       sin pasar por la pantalla de cantidad
+                                       para elegir otra cantidad esta la ficha del producto o el + y - del carrito *@
+                                    <form asp-controller="CarritoItems"
+                                          asp-action="Create"
+                                          method="post">
+
+                                        <input type="hidden" name="ProductoId" value="@item.Id" />
+                                        <input type="hidden" name="Cantidad" value="1" />
+
+                                        <button type="submit" class="btn btn-primary w-100 urban-products-action">
+                                            <i class="bi bi-cart-plus"></i>
+                                            Agregar al carrito
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    @* Si es visitante, conserva el producto elegido.
+                                       Despues de iniciar sesion se agrega automaticamente al carrito *@
+                                    var returnUrl = Url.Action(
+                                        "Create",
+                                        "CarritoItems",
+                                        new
+                                        {
+                                            productoId = item.Id,
+                                            agregarAutomatico = true
+                                        });
+
+                                    <a asp-controller="Account"
+                                       asp-action="IniciarSesion"
+                                       asp-route-returnUrl="@returnUrl"
+                                       class="btn btn-primary w-100 urban-products-action">
+                                        <i class="bi bi-cart-plus"></i>
+                                        Agregar al carrito
+                                    </a>
+                                }
+                            }
+                            @* El empleado mantiene acceso a los detalles, sin comprar. *@
+                            else
+                            {
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-outline-primary w-100 urban-products-action">
+                                    <i class="bi bi-eye me-1"></i> Ver detalles
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+</div>

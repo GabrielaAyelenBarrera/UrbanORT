@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="Carrito_A.Models.Carrito">
+    <Position X="11" Y="5.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAEAAAAABCAAAAAIAAAAAAgAAAEAAAAAAA=</HashCode>
+      <FileName>Models\Carrito.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Cliente" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="CarritoItems" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.CarritoItem">
+    <Position X="13.75" Y="5.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAACAAEAAAAEAAAARAAAAAAAAAAAAAIAAAAAIAAAAAA=</HashCode>
+      <FileName>Models\CarritoItem.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Carrito" />
+      <Property Name="Producto" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.Categoria">
+    <Position X="15" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAQAAAgAABAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Categoria.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Productos" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.Cliente">
+    <Position X="7.75" Y="5.25" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAACIAAAAAAAAA=</HashCode>
+      <FileName>Models\Cliente.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Carritos" />
+      <Property Name="Compras" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.Compra">
+    <Position X="8" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAACAAAAAAAAAAEAABCAAAAAAAAAQAIBAAAAAAAQAAA=</HashCode>
+      <FileName>Models\Compra.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Cliente" />
+      <Property Name="Carrito" />
+      <Property Name="Sucursal" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.Empleado">
+    <Position X="5.5" Y="5.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Empleado.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Carrito_A.Models.Marca">
+    <Position X="18.25" Y="1.75" Width="1.5" />
+    <AssociationLine Name="Productos" Type="Carrito_A.Models.Producto" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="18.594" Y="3.259" />
+        <Point X="18.594" Y="5.375" />
+        <Point X="18" Y="5.375" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAQAAAgAABAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Models\Marca.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Productos" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.Persona">
+    <Position X="6.75" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACAAAAEEACAAgAAAAAEAAAAAAQAAAgAAAAA=</HashCode>
+      <FileName>Models\Persona.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Carrito_A.Models.Producto">
+    <Position X="16.5" Y="5.25" Width="1.5" />
+    <AssociationLine Name="Categoria" Type="Carrito_A.Models.Categoria" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="16.5" Y="5.375" />
+        <Point X="16.125" Y="5.375" />
+        <Point X="16.125" Y="3.509" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>AAACABABACAAAAggAAAAgAABIAAAABAgAAAAAAAAAEA=</HashCode>
+      <FileName>Models\Producto.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Categoria" />
+      <Property Name="Marca" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="StockItems" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.StockItem">
+    <Position X="19" Y="5.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAEAAAAAAAAARAAAAAAAAAAAAAABAAAAAAAQAAA=</HashCode>
+      <FileName>Models\StockItem.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Sucursal" />
+      <Property Name="Producto" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Carrito_A.Models.Sucursal">
+    <Position X="19" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAACAAAAgAACAAgAAAAAAAAAAgCAAAAgAAAAA=</HashCode>
+      <FileName>Models\Sucursal.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="StockItems" />
+      <Property Name="Compras" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Font Name="Calibri Light" Size="10" />
+</ClassDiagram>

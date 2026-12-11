@@ -1,0 +1,406 @@
+﻿@* Página principal de UrbanORT.
+   Presenta la tienda, sus productos
+   y sus sucursales a todos los visitantes. *@
+
+@{
+    // Título de la página.
+    ViewData["Title"] = "Inicio";
+}
+
+@* ============================================
+   MENSAJES DE LA PRECARGA
+   Resultado de ejecutar la precarga de datos.
+   ============================================ *@
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@* ============================================
+   BANNER PRINCIPAL ADAPTABLE
+   Imagen completa, sin alturas forzadas ni recortes.
+   ============================================ *@
+<style>
+    .urban-home-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        background: linear-gradient(105deg, #142a47 0%, #244568 70%, #365b84 100%);
+        overflow: hidden;
+    }
+
+    .urban-home-hero__content {
+        min-width: 0;
+        padding: clamp(18px, 2.2vw, 38px);
+    }
+
+    .urban-home-hero__logo {
+        display: block;
+        width: 155px;
+        max-width: 100%;
+        height: auto;
+        margin-bottom: 12px;
+    }
+
+    .urban-home-hero__title {
+        font-size: clamp(1.75rem, 2.6vw, 2.75rem);
+        line-height: 1.12;
+        margin: 10px 0 12px;
+    }
+
+    .urban-home-hero__description {
+        font-size: clamp(.93rem, 1.05vw, 1.08rem);
+        line-height: 1.45;
+        margin-bottom: 18px;
+    }
+
+    .urban-home-hero__photo {
+        min-width: 0;
+        width: 100%;
+        align-self: center;
+    }
+
+    .urban-home-hero__photo img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* En pantallas estrechas, la foto pasa abajo en todo su ancho. */
+    @@media (max-width: 1099.98px) {
+        .urban-home-hero {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .urban-home-hero__content {
+            padding: 24px;
+        }
+        .urban-home-hero__photo img {
+            width: 100%;
+            height: auto;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .urban-home-hero__content {
+            padding: 20px;
+        }
+        .urban-home-hero__title {
+            font-size: 1.95rem;
+        }
+        .urban-home-hero__actions .btn {
+            font-size: .94rem;
+        }
+    }
+</style>
+
+
+<section class="urban-home-hero rounded-4 text-white mb-4">
+    <div class="urban-home-hero__content">
+
+        <img src="~/images/institucional/logo-urbanort-claro.png"
+             asp-append-version="true"
+             alt="UrbanORT"
+             class="urban-home-hero__logo"
+             style="width: 280px;
+                    max-width: 100%;
+                    height: auto;" />
+
+        <span class="badge bg-light text-dark">
+            UrbanORT | Tienda de indumentaria
+        </span>
+
+
+        <h1 class="urban-home-hero__title fw-bold">
+            Tu estilo, <span style="color: #9ed8ff;">tu lugar.</span>
+        </h1>
+
+        <p class="urban-home-hero__description">
+            Descubrí nuestra colección de indumentaria multimarca.
+            Encontrá tus prendas favoritas y disfrutá de una experiencia
+            de compra simple y cómoda.
+        </p>
+
+        <div class="urban-home-hero__actions d-flex flex-wrap gap-2">
+            <a asp-controller="Productos" asp-action="Index"
+               class="btn btn-light fw-semibold">Explorar colección</a>
+            <a asp-controller="Sucursales" asp-action="Index"
+               class="btn btn-outline-light">Nuestras sucursales</a>
+        </div>
+    </div>
+
+    <div class="urban-home-hero__photo">
+        <img src="~/images/institucional/banner-inicio.jpg"
+             asp-append-version="true"
+             alt="Colección urbana UrbanORT" />
+    </div>
+</section>
+
+@* ============================================
+   BIENVENIDA A LA TIENDA
+   Esta sección queda fuera del fondo azul.
+   ============================================ *@
+
+<section class="mb-5">
+
+    <div class="text-center mb-4">
+
+        <h2 class="fw-bold">
+            Bienvenidos a UrbanORT
+        </h2>
+
+        <p class="text-muted">
+            Somos una tienda de indumentaria multimarca
+            que combina moda, comodidad y variedad,
+            con sucursales físicas y compras online.
+        </p>
+
+    </div>
+
+    @* Tarjetas de las principales funcionalidades. *@
+    <div class="row g-4">
+
+        @* TARJETA 1: PRODUCTOS. *@
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body text-center p-4">
+
+                    <div class="display-5 mb-3">
+                        👕
+                    </div>
+
+                    <h3 class="h5">
+                        Nuestros productos
+                    </h3>
+
+                    <p class="text-muted">
+                        Explorá nuestra selección de
+                        remeras, jeans, camperas y
+                        prendas de distintas marcas.
+                    </p>
+
+                    <a asp-controller="Productos"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+                        Ver catálogo
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* TARJETA 2: SUCURSALES. *@
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body text-center p-4">
+
+                    <div class="display-5 mb-3">
+                        🏬
+                    </div>
+
+                    <h3 class="h5">
+                        Nuestras sucursales
+                    </h3>
+
+                    <p class="text-muted">
+                        Conocé nuestras ubicaciones,
+                        consultá los datos de contacto
+                        y encontrá tu sucursal.
+                    </p>
+
+                    <a asp-controller="Sucursales"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+                        Ver sucursales
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* TARJETA 3: COMPRAS ONLINE. *@
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body text-center p-4">
+
+                    <div class="display-5 mb-3">
+                        🛒
+                    </div>
+
+                    <h3 class="h5">
+                        Comprá online
+                    </h3>
+
+                    <p class="text-muted">
+                        Elegí tus prendas favoritas,
+                        agregalas al carrito y seleccioná
+                        una sucursal al realizar la compra.
+                    </p>
+
+                    <a asp-controller="Productos"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+                        Empezar a comprar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+@* ============================================
+   NUEVA TEMPORADA: FOTO SIN RECORTES
+   ============================================ *@
+<section class="rounded-4 overflow-hidden mb-4"
+         style="background-color: #142a47;">
+    <div class="row g-0 align-items-center">
+        <div class="col-md-6 p-4 p-lg-5 text-white">
+            <span class="text-uppercase small">UrbanORT | Nueva temporada</span>
+            <h2 class="display-6 fw-bold mt-3">Encontrá tu estilo.</h2>
+            <p class="mb-4">
+                Descubrí prendas urbanas, cómodas y versátiles
+                para todos los días.
+            </p>
+            <a asp-controller="Productos" asp-action="Index"
+               class="btn btn-light rounded-pill px-4">Explorar colección</a>
+        </div>
+
+        @* Sin altura fija ni object-fit: cover: se ve toda la foto,
+           sin el recuadro de fondo que la hacía parecer pequeña. *@
+        <div class="col-md-6 text-center">
+            <img src="~/images/institucional/nueva-temporada.jpg"
+                 asp-append-version="true"
+                 alt="Nueva temporada UrbanORT"
+                 style="display: block; width: 100%; height: auto;" />
+        </div>
+    </div>
+</section>
+
+@* ============================================
+   INFORMACIÓN INSTITUCIONAL
+   ============================================ *@
+
+<section class="rounded-4 p-4 p-md-5 mb-4"
+         style="background-color: #eef3f9;">
+
+    <div class="row g-4">
+
+        @* Información de la empresa. *@
+        <div class="col-md-6">
+
+            <h2 class="h4 fw-bold text-dark">
+                ¿Quiénes somos?
+            </h2>
+
+            <p class="mb-0 text-dark">
+                UrbanORT es una tienda de indumentaria
+                multimarca dedicada a acercar moda
+                y comodidad a nuestros clientes.
+
+                Contamos con distintas sucursales
+                y una plataforma de compras online
+                para que puedas elegir las prendas
+                que mejor se adapten a tu estilo.
+            </p>
+
+        </div>
+
+        @* Propuesta comercial. *@
+        <div class="col-md-6">
+
+            <h2 class="h4 fw-bold text-dark">
+                Nuestra propuesta
+            </h2>
+
+            <p class="mb-0 text-dark">
+                En UrbanORT buscamos ofrecer
+                una experiencia de compra sencilla,
+                con variedad de productos,
+                información clara y distintas
+                opciones de sucursales.
+
+                Nuestro objetivo es acompañarte
+                para que encuentres tu estilo
+                en un solo lugar.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   PRECARGA DE DATOS
+   Carga roles, categorías, marcas, productos,
+   sucursales, stock, empleados, clientes y compras.
+   La protección está en PreCargaController:
+   solo se ejecuta en Development y desde la misma computadora.
+   ============================================ *@
+
+<section class="rounded-4 p-4 p-md-5 mb-4 border border-2"
+         style="background-color: #eef3f9; border-style: dashed !important; border-color: #365b84 !important;">
+
+    <div class="row align-items-center g-4">
+
+        @* Explicación de la precarga. *@
+        <div class="col-lg-8">
+
+            <h2 class="h4 fw-bold text-dark">
+                Precarga de datos
+            </h2>
+
+            <p class="text-dark mb-0">
+                Carga los datos iniciales del sistema para pruebas.
+            </p>
+
+        </div>
+
+        @* Botón que ejecuta la precarga.
+           Es un formulario POST: el tag helper agrega
+           automáticamente el token antifalsificación. *@
+        <div class="col-lg-4 text-center">
+
+            <form asp-controller="PreCarga"
+                  asp-action="Seed"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-lg text-white px-4 shadow-sm"
+                        style="background: linear-gradient(120deg, #142a47, #365b84); border: 0;">
+                    ⚙️ Precargar datos
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>

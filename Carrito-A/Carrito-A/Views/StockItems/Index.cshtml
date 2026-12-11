@@ -1,0 +1,131 @@
+@* Listado de stock de UrbanORT (solo empleados: el controller tiene [Authorize(Roles = Roles.Empleado)])
+   el empleado ve la cantidad de cada producto en cada sucursal y la puede actualizar desde la tabla
+   Sucursal y Producto llegan cargados porque la accion Index los trae con Include,
+   por eso no se usa ?. : si faltara un Include, tiene que dar error y no mostrarse vacio *@
+@model IEnumerable<Carrito_A.Models.StockItem>
+
+@{
+    ViewData["Title"] = "Stock";
+}
+
+<style>
+    /* Sólo afecta la vista de StockItems. */
+    .urban-stock { width: 100%; }
+    .urban-stock__hero {
+        background: linear-gradient(115deg, #142a47 0%, #244568 65%, #365b84 100%);
+        border-radius: 1rem;
+        color: #fff;
+        padding: clamp(1.5rem, 3vw, 2.4rem);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .urban-stock__eyebrow { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #cfdfed; }
+    .urban-stock__hero h1 { margin: .4rem 0; font-size: clamp(1.65rem, 2.5vw, 2.2rem); font-weight: 750; }
+    .urban-stock__hero p { margin: 0; color: #e1ebf6; }
+    .urban-stock__add { background: #fff; border: 1px solid #fff; color: #142a47; font-weight: 650; border-radius: 2rem; padding: .65rem 1rem; text-decoration: none; }
+    .urban-stock__add:hover { color: #142a47; background: #dceeff; }
+    .urban-stock__panel { border: 1px solid #dce5ee; border-radius: .95rem; overflow: hidden; background: #fff; box-shadow: 0 4px 18px rgba(20,42,71,.07); }
+    .urban-stock__scroll { width: 100%; overflow-x: auto; }
+    .urban-stock__table { margin: 0; min-width: 690px; width: 100%; vertical-align: middle; }
+    .urban-stock__table th { background: #eaf1f7; color: #173653; font-size: .92rem; padding: .95rem 1.1rem; white-space: nowrap; border-bottom-color: #d5e0e9; }
+    .urban-stock__table td { padding: .85rem 1.1rem; color: #23394f; border-color: #e6edf3; }
+    .urban-stock__table tbody tr:last-child td { border-bottom: 0; }
+    .urban-stock__table tbody tr:hover td { background: #f7faff; }
+    .urban-stock__product { font-weight: 650; color: #142a47; }
+    .urban-stock__quantity-form { display: flex; align-items: center; gap: .65rem; flex-wrap: nowrap; }
+    .urban-stock__quantity-input { width: 90px; min-width: 80px; }
+    .urban-stock__table .btn { white-space: nowrap; font-weight: 600; border-radius: .5rem; }
+    .urban-stock__empty { padding: 2rem; text-align: center; color: #64748b; }
+    @@media (max-width: 767.98px) {
+        .urban-stock__hero { align-items: stretch; }
+        .urban-stock__add { display: inline-flex; justify-content: center; }
+        .urban-stock__table th, .urban-stock__table td { padding: .8rem; }
+    }
+</style>
+
+<div class="urban-stock">
+    <section class="urban-stock__hero">
+        <div>
+            <div class="urban-stock__eyebrow"><i class="bi bi-box-seam me-2" aria-hidden="true"></i>UrbanORT · Inventario</div>
+            <h1>Stock por sucursal</h1>
+            <p>Consultá los productos y las cantidades disponibles en cada sucursal.</p>
+        </div>
+        @* el stock se agrega desde una sucursal: en Sucursales esta el boton Agregar stock de cada una *@
+        <a asp-controller="Sucursales" asp-action="Index" class="urban-stock__add">
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Seleccionar sucursal para agregar stock
+        </a>
+    </section>
+
+    @if (TempData["StockExito"] != null)
+    {
+        <div class="alert alert-success rounded-3" role="alert">@TempData["StockExito"]</div>
+    }
+    @if (TempData["StockError"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["StockError"]</div>
+    }
+
+    <div class="urban-stock__panel">
+        <div class="urban-stock__scroll">
+            <table class="table urban-stock__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Sucursal</th>
+                        <th scope="col">Producto</th>
+                        <th scope="col">Cantidad</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><i class="bi bi-geo-alt text-primary me-2" aria-hidden="true"></i>@item.Sucursal.Nombre</td>
+                            <td><span class="urban-stock__product">@item.Producto.Nombre</span></td>
+                            <td>
+                                @* formulario POST para cambiar la cantidad sin salir del listado
+                                   viajan las dos partes de la clave compuesta (sucursalId y productoId)
+                                   para saber que StockItem se actualiza *@
+                                <form asp-controller="StockItems"
+                                      asp-action="ActualizarCantidad"
+                                      asp-route-sucursalId="@item.SucursalId"
+                                      asp-route-productoId="@item.ProductoId"
+                                      method="post"
+                                      class="urban-stock__quantity-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="number"
+                                           name="cantidad"
+                                           value="@item.Cantidad"
+                                           min="0"
+                                           step="1"
+                                           required
+                                           aria-label="Cantidad de @item.Producto.Nombre en @item.Sucursal.Nombre"
+                                           class="form-control form-control-sm urban-stock__quantity-input" />
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Actualizar
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-sucursalId="@item.SucursalId"
+                                   asp-route-productoId="@item.ProductoId"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Detalles
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
+        {
+            <div class="urban-stock__empty"><i class="bi bi-inboxes me-2" aria-hidden="true"></i>No hay registros de stock para mostrar.</div>
+        }
+    </div>
+</div>

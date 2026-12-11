@@ -1,0 +1,41 @@
+@model Carrito_A.Models.Persona
+
+@{
+    ViewData["Title"] = "Detalles de la persona";
+}
+
+<h1>Detalles de la persona</h1>
+
+<div>
+    <h4>Persona</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UserName)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.UserName)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Nombre)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Nombre)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Apellido)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Apellido)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.DNI)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.DNI)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Telefono)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Telefono)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Direccion)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Direccion)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FechaAlta)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.FechaAlta)</dd>
+
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Index">Volver al listado</a>
+</div>

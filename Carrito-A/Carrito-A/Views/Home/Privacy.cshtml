@@ -1,0 +1,321 @@
+﻿
+@* ============================================
+   POLÍTICA DE PRIVACIDAD DE URBANORT
+   Página pública de información institucional.
+   ============================================ *@
+
+@{
+    // Define el título que aparecerá
+    // en la pestaña del navegador.
+    ViewData["Title"] = "Política de privacidad";
+}
+
+@* ============================================
+   ENCABEZADO PRINCIPAL
+   ============================================ *@
+
+<section class="rounded-4 text-white p-4 p-md-5 mb-4"
+         style="background: linear-gradient(120deg, #142a47, #365b84);">
+
+    <div class="row align-items-center g-3">
+
+        <div class="col-md-8">
+
+            <h1 class="fw-bold mb-3">
+                Política de privacidad
+            </h1>
+
+            <p class="lead mb-0">
+                En UrbanORT valoramos tu privacidad.
+                Queremos que conozcas qué información
+                utilizamos para gestionar tu cuenta
+                y tus compras en nuestra tienda.
+            </p>
+
+        </div>
+
+        @* Identidad comercial de UrbanORT. *@
+        <div class="col-md-4 text-center">
+
+            <img src="~/images/institucional/logo-urbanort-claro.png"
+                 alt="Logo UrbanORT"
+                 class="img-fluid"
+                 style="max-width: 250px;
+                        width: 100%;
+                        height: auto;"
+                 asp-append-version="true" />
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   INTRODUCCIÓN
+   ============================================ *@
+
+<section class="mb-4">
+
+    <div class="alert alert-info" role="note">
+
+        <strong>Información importante:</strong>
+
+        Esta página describe el tratamiento de datos
+        previsto para UrbanORT, una aplicación
+        académica de comercio electrónico desarrollada
+        como proyecto educativo.
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   INFORMACIÓN QUE UTILIZA LA APLICACIÓN
+   ============================================ *@
+
+<section class="mb-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 fw-bold mb-3">
+                1. ¿Qué datos recopilamos?
+            </h2>
+
+            <p>
+                Cuando una persona se registra como
+                cliente de UrbanORT, la aplicación
+                utiliza los datos necesarios
+                para identificar su cuenta.
+            </p>
+
+            <ul>
+                <li>Nombre y apellido.</li>
+                <li>DNI e identificación del cliente.</li>
+                <li>Correo electrónico.</li>
+                <li>Teléfono de contacto.</li>
+                <li>Dirección.</li>
+                <li>Información asociada a sus compras.</li>
+            </ul>
+
+            <p class="mb-0 text-muted">
+                Estos datos forman parte del
+                funcionamiento del sistema
+                de registro y compras.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   FINALIDAD DE LOS DATOS
+   ============================================ *@
+
+<section class="mb-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 fw-bold mb-3">
+                2. ¿Para qué utilizamos tus datos?
+            </h2>
+
+            <p>
+                La información registrada se utiliza
+                para permitir las funcionalidades
+                de la tienda.
+            </p>
+
+            <ul>
+                <li>
+                    Crear e identificar cuentas de clientes.
+                </li>
+
+                <li>
+                    Permitir el acceso al carrito
+                    de compras personal.
+                </li>
+
+                <li>
+                    Registrar las compras realizadas.
+                </li>
+
+                <li>
+                    Consultar el historial y
+                    los comprobantes de compra.
+                </li>
+
+                <li>
+                    Asociar cada compra con
+                    la sucursal seleccionada.
+                </li>
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   SEGURIDAD DE LAS CUENTAS
+   ============================================ *@
+
+<section class="mb-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 fw-bold mb-3">
+                3. Seguridad de tu cuenta
+            </h2>
+
+            <p>
+                UrbanORT utiliza ASP.NET Core Identity
+                para administrar el registro,
+                la autenticación y los roles
+                de los usuarios.
+            </p>
+
+            <p>
+                El sistema distingue entre
+                clientes y empleados,
+                permitiendo que cada uno acceda
+                a las funcionalidades autorizadas.
+            </p>
+
+            <p class="mb-0">
+                Las contraseñas son gestionadas
+                mediante los mecanismos de
+                almacenamiento seguro de
+                ASP.NET Core Identity.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   CARRITO E HISTORIAL DE COMPRAS
+   ============================================ *@
+
+<section class="mb-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 fw-bold mb-3">
+                4. Carrito e historial de compras
+            </h2>
+
+            <p>
+                Cada cliente puede administrar
+                su carrito de compras
+                y consultar las compras
+                que realizó anteriormente.
+            </p>
+
+            <p>
+                Al confirmar una compra,
+                el sistema registra información
+                como los productos adquiridos,
+                sus cantidades, precios,
+                fecha, total y sucursal.
+            </p>
+
+            <p class="mb-0">
+                Esta información permite mostrar
+                el comprobante correspondiente
+                y consultar el historial
+                de compras del cliente.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   ACTUALIZACIÓN DE DATOS PERSONALES
+   ============================================ *@
+
+<section class="mb-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 fw-bold mb-3">
+                5. Actualización de tus datos
+            </h2>
+
+            <p>
+                Los clientes registrados pueden
+                consultar su perfil y modificar
+                determinados datos de contacto,
+                como la dirección y el teléfono.
+            </p>
+
+            <p class="mb-0">
+                Los datos identificatorios,
+                como nombre, apellido, DNI
+                y correo electrónico,
+                no se modifican desde
+                el perfil del cliente.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@* ============================================
+   INFORMACIÓN DE CONTACTO
+   ============================================ *@
+
+<section class="rounded-4 p-4 mb-4"
+         style="background-color: #eef3f9;">
+
+    <h2 class="h4 fw-bold mb-3 text-dark">
+        6. Consultas sobre privacidad
+    </h2>
+
+    <p class="text-dark">
+        UrbanORT es una tienda ficticia
+        desarrollada con fines académicos.
+    </p>
+
+    <p class="mb-3 text-dark">
+        Para conocer información sobre
+        nuestras sucursales y sus datos
+        de contacto, podés consultar
+        el siguiente enlace.
+    </p>
+
+    @* Enlace al listado público de sucursales. *@
+    <a asp-controller="Sucursales"
+       asp-action="Index"
+       class="btn btn-primary">
+        Ver nuestras sucursales
+    </a>
+
+</section>

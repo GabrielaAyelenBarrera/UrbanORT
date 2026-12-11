@@ -1,0 +1,181 @@
+
+@* Esta vista recibe una única sucursal. *@
+@model Carrito_A.Models.Sucursal
+
+@* Permite acceder a los nombres de los roles. *@
+@using Carrito_A.Helpers
+
+
+@{
+    // Define el título de la página.
+    ViewData["Title"] = "Detalles de sucursal";
+
+    // Comprueba si el usuario tiene rol Empleado.
+    // a esta vista entran visitantes, clientes y empleados,
+    // pero el estado y las acciones de gestion son solo para el empleado
+    bool esEmpleado = User.IsInRole(Roles.Empleado);
+}
+
+@* ============================================
+   ENCABEZADO VISUAL DE URBANORT
+   ============================================ *@
+
+<section class="rounded-4 text-white p-4 mb-4"
+         style="background: linear-gradient(120deg, #172b4d, #365b84);">
+
+    <h1 class="fw-bold mb-2">
+        @Model.Nombre
+    </h1>
+
+    <p class="mb-0">
+        Conocé nuestra ubicación y nuestros datos
+        de contacto.
+    </p>
+
+</section>
+
+@* ============================================
+   INFORMACIÓN DE LA SUCURSAL
+   ============================================ *@
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-body p-4">
+
+        <h2 class="h4 fw-bold mb-4">
+            Información de la sucursal
+        </h2>
+
+        @* Nombre de la sucursal. *@
+        <div class="mb-3">
+
+            <strong>Nombre</strong>
+
+            <p class="mb-0 mt-1">
+                @Model.Nombre
+            </p>
+
+        </div>
+
+        <hr />
+
+        @* Dirección de la sucursal. *@
+        <div class="mb-3">
+
+            <strong>Dirección</strong>
+
+            <p class="mb-0 mt-1">
+                @Model.Direccion
+            </p>
+
+        </div>
+
+        <hr />
+
+        @* Teléfono con enlace para llamar. *@
+        <div class="mb-3">
+
+            <strong>Teléfono</strong>
+
+            <p class="mb-0 mt-1">
+
+                <a href="tel:@Model.Telefono">
+                    @Model.Telefono
+                </a>
+
+            </p>
+
+        </div>
+
+        <hr />
+
+
+        @* El enlace de correo se genera desde una vista parcial. *@
+        <div class="mb-3">
+            <strong>Correo electrónico</strong>
+            <p class="mb-0 mt-1">
+                @await Html.PartialAsync("_EmailLink", Model.Email)
+            </p>
+        </div>
+
+
+        @* Estado actual de la sucursal: solo lo ve el empleado
+           es un dato de gestion, y a visitantes y clientes solo les llegan sucursales activas
+           (el controller devuelve NotFound si la sucursal esta inactiva y no es empleado) *@
+        @if (esEmpleado)
+        {
+            <hr />
+
+            <div>
+
+                <strong>Estado</strong>
+
+                <p class="mb-0 mt-2">
+
+                    @if (Model.Activa)
+                    {
+                        <span class="badge bg-success">
+                            Activa
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+                            Inactiva
+                        </span>
+                    }
+
+                </p>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@* ============================================
+   ACCIONES SEGÚN EL ROL DEL USUARIO
+   ============================================ *@
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+    @* Solo los empleados pueden editar sucursales y administrar su stock. *@
+    @if (esEmpleado)
+    {
+        <a asp-controller="Sucursales"
+           asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-primary">
+            Editar
+        </a>
+
+        @* Solo se permite agregar stock
+           a sucursales activas. *@
+        @if (Model.Activa)
+        {
+            <a asp-controller="StockItems"
+               asp-action="Create"
+               asp-route-sucursalId="@Model.Id"
+               class="btn btn-primary">
+                Agregar stock
+            </a>
+        }
+
+        @* el inventario de la sucursal es un dato de gestion, solo para el empleado *@
+        <a asp-controller="StockItems"
+           asp-action="Index"
+           asp-route-sucursalId="@Model.Id"
+           class="btn btn-outline-secondary">
+            Ver stock
+        </a>
+    }
+
+    @* Todos pueden volver al listado. *@
+    <a asp-controller="Sucursales"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Volver al listado
+    </a>
+
+</div>

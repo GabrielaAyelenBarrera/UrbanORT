@@ -1,0 +1,75 @@
+﻿@model Carrito_A.Models.ViewModels.ComprarViewModel
+
+@{
+    ViewData["Title"] = "Confirmar compra";
+}
+
+@* el Carrito llega con sus CarritoItems y el Producto de cada uno cargados
+   porque ComprasController lo busca con ObtenerCarritoActivoAsync, que usa Include y ThenInclude
+   por eso no se usa ?. : si faltara un Include, tiene que dar error y no mostrarse vacio *@
+
+<h1>Confirmar compra</h1>
+
+<h4>Resumen de tu carrito</h4>
+<hr />
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Valor unitario</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Carrito.CarritoItems)
+        {
+            <tr>
+                <td>@item.Producto.Nombre</td>
+                <td>@item.Cantidad</td>
+                <td>@Html.DisplayFor(modelItem => item.ValorUnitario)</td>
+                <td>@Html.DisplayFor(modelItem => item.Subtotal)</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="3" class="text-end">Total</th>
+            <th>@Html.DisplayFor(m => m.Carrito.Subtotal)</th>
+        </tr>
+    </tfoot>
+</table>
+
+<h4 class="mt-4">Elegí la sucursal</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Comprar" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label for="sucursalId" class="control-label">Sucursal</label>
+                <select name="sucursalId" id="sucursalId" class="form-control">
+                    <option value="0">-- Seleccioná una sucursal --</option>
+                    @foreach (var sucursal in Model.Sucursales)
+                    {
+                        <option value="@sucursal.Id" selected="@(sucursal.Id == Model.SucursalId)">
+                            @sucursal.Nombre - @sucursal.Direccion
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <br />
+
+            <div class="form-group">
+                <input type="submit" value="Confirmar compra" class="btn btn-success" />
+                <a asp-controller="Carritos" asp-action="Index" class="btn btn-secondary">Volver al carrito</a>
+            </div>
+
+        </form>
+    </div>
+</div>

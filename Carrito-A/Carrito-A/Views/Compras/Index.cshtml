@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Carrito_A.Models.Compra>
+
+@{
+    ViewData["Title"] = "Compras del mes";
+}
+
+@* el Cliente de cada compra llega cargado
+   porque la accion Index de ComprasController lo trae con Include
+   por eso no se usa ?. : si faltara el Include, tiene que dar error y no mostrarse vacio *@
+
+<h1 class="mb-1">Compras del mes</h1>
+
+<p class="text-muted">
+    Compras realizadas en @DateTime.Now.ToString("MM/yyyy"), ordenadas por valor de mayor a menor.
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No hay compras registradas en este mes.</div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="text-muted">Cantidad de compras</div>
+                    <div class="fs-3 fw-bold">@Model.Count()</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="text-muted">Total vendido</div>
+                    <div class="fs-3 fw-bold">@Model.Sum(c => c.Total).ToString("C")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th class="text-end">Valor de la compra</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.Cliente.Nombre @item.Cliente.Apellido</td>
+                            <td class="text-end">@item.Total.ToString("C")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

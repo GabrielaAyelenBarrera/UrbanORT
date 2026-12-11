@@ -1,0 +1,324 @@
+@* Vista de Sucursales: muestra cosas distintas segun quien la mire
+   visitantes y clientes: tarjetas con los datos de contacto de las sucursales activas
+   empleado: tabla de gestion con el estado de cada sucursal y sus acciones
+   el controller ya filtra: a visitantes y clientes solo les manda las sucursales activas *@
+@model IEnumerable<Carrito_A.Models.Sucursal>
+@using Carrito_A.Helpers
+
+@{
+    ViewData["Title"] = "Sucursales";
+    bool esEmpleado = User.IsInRole(Roles.Empleado);
+}
+
+@* Estilos limitados a esta vista. No afectan el menú ni otras pantallas. *@
+<style>
+    .urban-sucursales {
+        --urban-navy: #172b4d;
+        --urban-blue: #365b84;
+        --urban-accent: #1774b9;
+        color: #1d2b3d;
+    }
+
+    .urban-sucursales__hero {
+        background: linear-gradient(115deg, #172b4d, #365b84);
+        padding: clamp(1.4rem, 3vw, 2.4rem);
+        border-radius: 1rem;
+        color: #fff;
+        margin-bottom: 1.5rem;
+    }
+
+    .urban-sucursales__hero h1 {
+        font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+        letter-spacing: -.025em;
+    }
+
+    .urban-sucursales__hero p {
+        color: #e1edf8;
+        max-width: 55rem;
+    }
+
+    .urban-sucursal-card {
+        border: 1px solid #e5ebf2;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 4px 20px rgba(20, 42, 71, .07);
+        height: 100%;
+        overflow: hidden;
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
+
+    .urban-sucursal-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(20, 42, 71, .12);
+    }
+
+    .urban-sucursal-card__top {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        margin-bottom: 1.15rem;
+    }
+
+    .urban-sucursal-card__symbol {
+        width: 3rem;
+        height: 3rem;
+        flex: 0 0 3rem;
+        display: grid;
+        place-items: center;
+        color: #17669b;
+        background: #eaf4fc;
+        border-radius: .85rem;
+        font-size: 1.35rem;
+    }
+
+    .urban-sucursal-card__name {
+        font-size: 1.1rem;
+        margin: 0;
+        color: #172b4d;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .urban-sucursal-card__line {
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        margin-bottom: .85rem;
+        line-height: 1.45;
+        font-size: .94rem;
+    }
+
+    .urban-sucursal-card__line i {
+        flex: 0 0 1.1rem;
+        color: #477397;
+        margin-top: .15rem;
+        text-align: center;
+    }
+
+    .urban-sucursal-card__line a,
+    .urban-sucursal-card__line span {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .urban-sucursal-card__action {
+        background: #172b4d;
+        color: #fff;
+        border-color: #172b4d;
+        border-radius: .65rem;
+        padding: .6rem 1.1rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .urban-sucursal-card__action:hover,
+    .urban-sucursal-card__action:focus {
+        background: #2d5278;
+        border-color: #2d5278;
+        color: #fff;
+    }
+
+    .urban-sucursales__table-wrap {
+        background: #fff;
+        border: 1px solid #e5ebf2;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(20, 42, 71, .06);
+    }
+
+    .urban-sucursales__table {
+        margin: 0;
+        vertical-align: middle;
+        font-size: 1rem;
+        min-width: 1120px;
+    }
+
+    .urban-sucursales__table thead th {
+        background: #edf3f9;
+        color: #172b4d;
+        border-bottom: 1px solid #dce5ef;
+        white-space: nowrap;
+        font-weight: 700;
+        padding: 1rem 1.05rem;
+    }
+
+    .urban-sucursales__table tbody td {
+        padding: 1.05rem 1.05rem;
+        overflow-wrap: anywhere;
+    }
+
+    .urban-sucursales__table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .urban-sucursales__table .btn {
+        white-space: nowrap;
+    }
+
+    .urban-sucursales__table td:first-child {
+        min-width: 165px;
+        color: #172b4d;
+    }
+
+    .urban-sucursales__table td:nth-child(2) { min-width: 200px; }
+    .urban-sucursales__table td:nth-child(4) { min-width: 205px; }
+
+    .urban-sucursales__actions .btn {
+        font-size: .85rem;
+        padding: .38rem .65rem;
+        border-radius: .45rem;
+    }
+
+    .urban-sucursales__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        min-width: 290px;
+    }
+
+    @@media (max-width: 767.98px) {
+        .urban-sucursal-card__line { font-size: .93rem; }
+        .urban-sucursales__hero { margin-bottom: 1rem; }
+    }
+</style>
+
+<div class="urban-sucursales">
+    <section class="urban-sucursales__hero">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-shop fs-4" aria-hidden="true"></i>
+                    <span class="small text-uppercase fw-semibold">UrbanORT · Sucursales</span>
+                </div>
+                <h1 class="fw-bold mb-2">Nuestras sucursales</h1>
+                <p class="mb-0">Encontrá tu sucursal UrbanORT y consultá nuestros datos de contacto.</p>
+            </div>
+            @if (esEmpleado)
+            {
+                <a asp-action="Create" class="btn btn-light fw-semibold rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Crear nueva sucursal
+                </a>
+            }
+        </div>
+    </section>
+
+    @if (TempData["SucursalError"] != null)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">@TempData["SucursalError"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info rounded-3" role="status">
+            Actualmente no hay sucursales disponibles.
+        </div>
+    }
+    else if (!esEmpleado)
+    {
+        @* Tarjetas para visitantes y clientes, con los datos de contacto
+           no se muestra si la sucursal esta activa: es un dato de gestion,
+           y ademas todas las que llegan aca son activas *@
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <article class="urban-sucursal-card d-flex flex-column p-4">
+                        <div class="urban-sucursal-card__top">
+                            <div class="urban-sucursal-card__symbol">
+                                <i class="bi bi-shop" aria-hidden="true"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h2 class="urban-sucursal-card__name">@item.Nombre</h2>
+                            </div>
+                        </div>
+
+                        <div class="urban-sucursal-card__line">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <div><strong>Dirección</strong><div>@item.Direccion</div></div>
+                        </div>
+                        <div class="urban-sucursal-card__line">
+                            <i class="bi bi-telephone" aria-hidden="true"></i>
+                            <div><strong>Teléfono</strong><div><a href="tel:@item.Telefono">@item.Telefono</a></div></div>
+                        </div>
+                        <div class="urban-sucursal-card__line">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <div><strong>Email</strong><div>@await Html.PartialAsync("_EmailLink", item.Email)</div></div>
+                        </div>
+
+                        <div class="mt-auto pt-3">
+                            <a asp-action="Details" asp-route-id="@item.Id"
+                               class="btn urban-sucursal-card__action w-100">
+                                Ver detalles <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        @* Tabla de gestion para el empleado. Se desplaza horizontalmente si hace falta.
+           aca si se muestra el estado (Activa o Inactiva) porque el empleado
+           es el que deshabilita y activa las sucursales *@
+        <div class="urban-sucursales__table-wrap mb-4">
+            <div class="table-responsive">
+                <table class="table urban-sucursales__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@Html.DisplayNameFor(model => model.Nombre)</th>
+                            <th scope="col">@Html.DisplayNameFor(model => model.Direccion)</th>
+                            <th scope="col">@Html.DisplayNameFor(model => model.Telefono)</th>
+                            <th scope="col">@Html.DisplayNameFor(model => model.Email)</th>
+                            <th scope="col">@Html.DisplayNameFor(model => model.Activa)</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@Html.DisplayFor(modelItem => item.Nombre)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Direccion)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Telefono)</td>
+                                <td>@await Html.PartialAsync("_EmailLink", item.Email)</td>
+                                <td>
+                                    @if (item.Activa)
+                                    {
+                                        <span class="badge bg-success">Activa</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactiva</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="urban-sucursales__actions">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary btn-sm"><i class="bi bi-eye me-1" aria-hidden="true"></i>Detalles</a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
+
+                                        @* una sucursal activa se puede deshabilitar y recibir stock nuevo
+                                           una inactiva solo se puede volver a activar *@
+                                        @if (item.Activa)
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">Deshabilitar</a>
+                                            <a asp-controller="StockItems" asp-action="Create" asp-route-sucursalId="@item.Id"
+                                               class="btn btn-outline-success btn-sm"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Agregar stock</a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="Activar" asp-route-id="@item.Id" class="btn btn-outline-success btn-sm">Activar</a>
+                                        }
+
+                                        <a asp-controller="StockItems" asp-action="Index" asp-route-sucursalId="@item.Id"
+                                           class="btn btn-outline-primary btn-sm"><i class="bi bi-box-seam me-1" aria-hidden="true"></i>Ver stock</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
